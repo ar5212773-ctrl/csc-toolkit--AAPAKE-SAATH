@@ -1,0 +1,187 @@
+(function () {
+  const config = window.CSC_TOOLKIT_CONFIG || {};
+  const modal = document.getElementById('authModal');
+  const form = document.getElementById('authForm');
+  const message = document.getElementById('authMessage');
+  const accountButton = document.getElementById('accountButton');
+  const nameField = document.getElementById('signupNameField');
+  let mode = 'login';
+  let supabase = null;
+  let currentUser = null;
+
+  const configured = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase);
+
+  function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.hidden = false;
+    message.classList.toggle('error', isError);
+  }
+
+  function openAuth() {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('authEmail').focus();
+  }
+
+  function closeAuth() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    document.querySelectorAll('[data-auth-mode]').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.authMode === mode);
+    });
+    nameField.hidden = mode !== 'signup';
+    document.getElementById('authPassword').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+    document.getElementById('authSubmit').textContent = mode === 'signup' ? 'Create account' : 'Login';
+    message.hidden = true;
+  }
+
+  function updateAccount(session) {
+    currentUser = session ? session.user : null;
+    if (currentUser) {
+      const label = currentUser.user_metadata?.name || currentUser.email || 'Account';
+      accountButton.textContent = label.split('@')[0];
+      accountButton.classList.add('logged-in');
+      accountButton.setAttribute('aria-label', `Account menu for ${label}`);
+    } else {
+      accountButton.textContent = 'Login';
+      accountButton.classList.remove('logged-in');
+      accountButton.setAttribute('aria-label', 'Login or sign up');
+    }
+  }
+
+  if (configured) {
+    supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+    supabase.auth.getSession().then(({ data }) => updateAccount(data.session));
+    supabase.auth.onAuthStateChange((_event, session) => updateAccount(session));
+  } else {
+    accountButton.dataset.unconfigured = 'true';
+  }
+
+  accountButton.addEventListener('click', () => {
+    if (currentUser) {
+      if (!window.confirm('CSC Toolkit se logout karein?')) return;
+      if (supabase) supabase.auth.signOut().then(() => closeAuth());
+      return;
+    }
+    openAuth();
+  });
+  document.getElementById('authModalClose').addEventListener('click', closeAuth);
+  modal.addEventListener('click', event => { if (event.target === modal) closeAuth(); });
+  document.querySelectorAll('[data-auth-mode]').forEach(tab => {
+    tab.addEventListener('click', () => setMode(tab.dataset.authMode));
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!configured || !supabase) {
+      showMessage('Account system abhi configure nahi hua. Supabase URL aur anon key config.js mein add karein.', true);
+      return;
+    }
+    const data = new FormData(form);
+    const email = String(data.get('email')).trim();
+    const password = String(data.get('password'));
+    const name = String(data.get('name') || '').trim();
+    if (password.length < 6) {
+      showMessage('Password kam se kam 6 characters ka hona chahiye.', true);
+      return;
+    }
+    const submit = document.getElementById('authSubmit');
+    submit.disabled = true;
+    submit.textContent = 'Please wait...';
+    try {
+      if (mode === 'signup') {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { name } }
+        });
+        if (error) throw error;
+        showMessage('Sign up successful. Email confirmation enabled ho to inbox mein confirmation link check karein.');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        closeAuth();
+      }
+    } catch (error) {
+      showMessage(error.message || 'Login ya signup complete nahi hua.', true);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = mode === 'signup' ? 'Create account' : 'Login';
+    }
+  });
+
+  async function createOrder(plan) {
+    if (!currentUser) {
+      openAuth();
+      showMessage('Subscription lene se pehle login ya signup karein.', true);
+      return;
+    }
+    if (!config.razorpayKeyId || !config.subscriptionCreateUrl || !config.subscriptionVerifyUrl) {
+      showMessage('Razorpay backend abhi configure nahi hua. Payment start nahi kiya ja sakta.', true);
+      openAuth();
+      return;
+    }
+    const session = await supabase.auth.getSession();
+    const token = session.data.session?.access_token;
+    if (!token) throw new Error('Authentication session expire ho gaya. Dobara login karein.');
+    const response = await fetch(config.subscriptionCreateUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ plan })
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Payment order create nahi hua.');
+    const order = await response.json();
+    if (!order.id) throw new Error('Payment order id receive nahi hui.');
+    openRazorpay(order, plan, token);
+  }
+
+  function openRazorpay(order, plan, token) {
+    if (!window.Razorpay) throw new Error('Razorpay checkout load nahi hua. Internet check karke dobara try karein.');
+    const checkout = new window.Razorpay({
+      key: config.razorpayKeyId,
+      amount: order.amount,
+      currency: order.currency,
+      name: 'CSC Toolkit',
+      description: `${plan} premium subscription`,
+      order_id: order.id,
+      prefill: { email: currentUser.email, name: currentUser.user_metadata?.name || '' },
+      handler: async function (payment) {
+        try {
+          const response = await fetch(config.subscriptionVerifyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              plan,
+              razorpay_order_id: payment.razorpay_order_id,
+              razorpay_payment_id: payment.razorpay_payment_id,
+              razorpay_signature: payment.razorpay_signature
+            })
+          });
+          if (!response.ok) throw new Error(await response.text() || 'Payment verify nahi hua.');
+          alert('Payment verified. Aapka premium subscription active ho gaya hai.');
+          window.location.reload();
+        } catch (error) {
+          alert(error.message || 'Payment verify nahi hua.');
+        }
+      },
+      modal: { ondismiss: function () {} },
+      theme: { color: '#6853e8' }
+    });
+    checkout.open();
+  }
+
+  document.querySelectorAll('[data-plan]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (button.dataset.plan === 'free') return;
+      try {
+        await createOrder(button.dataset.plan);
+      } catch (error) {
+        alert(error.message || 'Subscription checkout start nahi ho saka.');
+      }
+    });
+  });
+})();
