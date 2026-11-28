@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="CSC Toolkit - roz ke digital kaam ke liye simple aur useful online tools.">
+  <title>CSC Toolkit — Aapke digital kaam ka saathi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="CSC Toolkit home">
+      <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+      <span class="brand-name">csc<span>toolkit</span><small>.in</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#tools">Tools</a>
+      <a class="nav-link" href="#categories">Categories</a>
+      <a class="nav-link" href="#csc-services">CSC Services</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+    <button class="saved-button" id="savedButton" type="button" aria-label="Show saved tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+      <span>Saved</span><span class="saved-count" id="savedCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="about">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> Aapke digital kaam ka saathi</div>
+        <h1>Kaam ho aasaan,<br><span>roz ke har din.</span></h1>
+        <p>CSC operators aur sabhi ke liye useful online tools — ek hi jagah, bilkul simple.</p>
+        <form class="search-wrap" id="searchForm" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="searchInput" type="search" placeholder="Koi tool dhoondhein..." autocomplete="off" aria-label="Search tools">
+          <kbd>⌘ K</kbd>
+          <button type="submit" aria-label="Search"><span>Search</span><span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="popular-searches"><span>Popular:</span><button type="button" data-search="GST">GST Calculator</button><button type="button" data-search="Age">Age Calculator</button><button type="button" data-search="Image">Photo tools</button></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-glow"></div>
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-card card-back"><span class="mini-icon purple">↗</span><div class="skeleton-line long"></div><div class="skeleton-line short"></div><div class="mini-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="art-card card-front">
+          <div class="card-top"><span class="tiny-label">YOUR TOOLBOX</span><span class="online-pill"><i></i> Online</span></div>
+          <div class="tool-tiles"><span class="tile blue">₹</span><span class="tile yellow">▦</span><span class="tile green">⌁</span><span class="tile pink">Aa</span></div>
+          <div class="art-title">Everything you need.<br><b>One simple place.</b></div>
+          <div class="card-footer"><span>Simple tools for everyday work</span><span class="footer-arrow">↗</span></div>
+        </div>
+        <div class="float-badge badge-one"><span>✦</span> 100% Free</div>
+        <div class="float-badge badge-two"><span class="badge-check">✓</span> Made for everyone</div>
+      </div>
+    </section>
+
+    <section class="tool-section" id="tools">
+      <div class="section-heading">
+        <div><div class="section-kicker">YOUR WORKSPACE</div><h2>Kaam ke tools, <span>ek jagah.</span></h2></div>
+        <div class="view-controls">
+          <div class="results-label" id="resultsLabel">18 tools</div>
+          <button class="filter-toggle" id="favoritesFilter" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg> Favorites</button>
+        </div>
+      </div>
+      <div class="tool-layout">
+        <nav class="category-row" id="categories" aria-label="Filter tools by category">
+          <h3 class="category-heading">Categories</h3>
+          <button class="category-chip active" type="button" data-category="All" aria-pressed="true"><span class="category-emoji" aria-hidden="true">🧰</span><span>All Tools</span><span class="chip-count" id="toolCount">18</span></button>
+          <button class="category-chip" type="button" data-category="Document Tools" aria-pressed="false"><span class="category-emoji" aria-hidden="true">📑</span><span>Document Tools</span></button>
+          <button class="category-chip" type="button" data-category="Converters" aria-pressed="false"><span class="category-emoji" aria-hidden="true">🔄</span><span>Converters</span></button>
+          <button class="category-chip" type="button" data-category="Calculators" aria-pressed="false"><span class="category-emoji" aria-hidden="true">🧮</span><span>Calculators</span></button>
+          <button class="category-chip" type="button" data-category="Utilities" aria-pressed="false"><span class="category-emoji" aria-hidden="true">🛠️</span><span>Utilities</span></button>
+          <a class="category-chip category-link" href="#csc-services"><span class="category-emoji" aria-hidden="true">🔑</span><span>CSC Vle Tools</span><span class="category-link-arrow" aria-hidden="true">↗</span></a>
+          <button class="category-chip category-coming-soon" type="button" data-open="smart-ai"><span class="category-emoji" aria-hidden="true">🤖</span><span>Smart Ai Tools</span><span class="coming-soon-label">Open tool</span></button>
+        </nav>
+        <div class="tool-results">
+          <div class="tool-grid" id="toolGrid" aria-live="polite"></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-icon">⌕</div><h3>Koi tool nahi mila</h3><p>Search ya category badal kar dekhein.</p>
+            <button id="clearFilters" type="button">Saare tools dekhein</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="service-section" id="csc-services">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">CSC SERVICE DIRECTORY</div>
+          <h2>CSC services, <span>seedhe official links.</span></h2>
+          <p class="service-intro">Digital Seva ki service list se chuninda links — VLE login ya eligibility kuch services ke liye zaroori ho sakti hai.</p>
+        </div>
+        <a class="directory-link" href="https://digitalseva.csc.gov.in/" target="_blank" rel="noopener noreferrer">Official Digital Seva <span>↗</span></a>
+      </div>
+      <div class="service-controls">
+        <label class="service-search" for="serviceSearch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="serviceSearch" type="search" placeholder="CSC service dhoondhein..." autocomplete="off">
+        </label>
+        <div class="service-categories" id="serviceCategories" aria-label="Filter CSC services">
+          <button class="category-chip active" type="button" data-service-category="All" aria-pressed="true">All services</button>
+          <button class="category-chip" type="button" data-service-category="Government" aria-pressed="false">Government</button>
+          <button class="category-chip" type="button" data-service-category="Finance" aria-pressed="false">Finance</button>
+          <button class="category-chip" type="button" data-service-category="Bill payment" aria-pressed="false">Bill payment</button>
+          <button class="category-chip" type="button" data-service-category="Education" aria-pressed="false">Education</button>
+          <button class="category-chip" type="button" data-service-category="Other" aria-pressed="false">Other</button>
+        </div>
+      </div>
+      <div class="service-count" id="serviceCount" aria-live="polite"></div>
+      <div class="service-grid" id="serviceGrid" aria-live="polite"></div>
+      <div class="empty-state" id="serviceEmptyState" hidden>
+        <div class="empty-icon">⌕</div><h3>Koi CSC service nahi mila</h3><p>Search ya category badal kar dekhein.</p>
+        <button id="clearServiceFilters" type="button">Saari services dekhein</button>
+      </div>
+      <div class="service-note"><strong>Safety note:</strong> CSC login credentials ya OTP is website par kabhi enter na karein. VLE-only transactions ke liye official Digital Seva portal hi use karein.</div>
+    </section>
+
+    <section class="bottom-banner">
+      <div class="banner-icon">✳</div>
+      <div><strong>Chhote kaam, bada aaraam.</strong><p>Hum aapke daily digital kaam ko thoda aur aasaan banane ke liye yahan hain.</p></div>
+      <a href="#tools">Explore all tools <span>↗</span></a>
+      <div class="banner-decoration" aria-hidden="true">✳</div>
+    </section>
+
+    <section class="converter-section" id="converter">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">CSC TOOL CONVERTERS</div>
+          <h2>Converter tools, <span>ek hi jagah.</span></h2>
+          <p class="converter-intro">PDF, photo, print sheet aur text tools. PDF libraries internet se load hoti hain; aapki files device par hi process hoti hain.</p>
+        </div>
+        <a class="directory-link" href="#tools">All tools <span>↗</span></a>
+      </div>
+      <div class="converter-grid" id="converterGrid" aria-label="Available converter tools"></div>
+    </section>
+
+    <section class="more-tools-section" id="more-tools">
+      <div class="section-heading more-tools-heading">
+        <div>
+          <div class="section-kicker">MORE FOR YOUR WORKSPACE</div>
+          <h2>More tools, <span>made for everyday work.</span></h2>
+          <p class="more-tools-intro">Useful drafts and print helpers, created in a fresh design. Your entered details stay in this browser.</p>
+        </div>
+      </div>
+      <div class="more-tools-grid" id="moreToolsGrid" aria-label="More CSC Toolkit tools"></div>
+      <p class="more-tools-note"><strong>Please note:</strong> Affidavit and agreement outputs are editable drafts, not legal advice or notarized documents. Bank statement tool creates a request letter only; authentic statements must come from your bank. CSC bills are self-prepared receipts, not official CSC or government invoices.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="footer-brand" href="#">csc<span>toolkit</span><small>.in</small></a>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="#tools">Tools</a><a href="#csc-services">CSC Services</a><a href="#converter">Converter</a><a href="#more-tools">More tools</a>
+    </nav>
+    <span>Made with care for everyday work <b>♥</b></span>
+    <span>© <span id="copyrightYear"></span> CSC Toolkit</span>
+  </footer>
+
+  <div class="modal-backdrop" id="toolModal" hidden>
+    <section class="tool-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+      <div class="modal-icon" id="modalIcon"></div>
+      <div class="modal-eyebrow" id="modalCategory"></div>
+      <h2 id="modalTitle"></h2>
+      <p class="modal-description" id="modalDescription"></p>
+      <div id="modalBody"></div>
+      <div class="modal-result" id="modalResult" aria-live="polite" hidden></div>
+    </section>
+  </div>
+</body>
+</html>
