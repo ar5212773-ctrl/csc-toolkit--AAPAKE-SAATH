@@ -29,7 +29,7 @@ Deno.serve(async (request) => {
     if (userError || !userData.user) return json({ error: "Invalid session" }, 401);
 
     const { plan } = await request.json();
-    const plans: Record<string, number> = { monthly: 9900, yearly: 79900 };
+    const plans: Record<string, number> = { monthly: 9900, yearly: 399900 };
     if (!(plan in plans)) return json({ error: "Invalid plan" }, 400);
 
     const keyId = Deno.env.get("RAZORPAY_KEY_ID");
