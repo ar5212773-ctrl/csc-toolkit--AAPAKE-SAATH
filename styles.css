@@ -33,6 +33,9 @@ a { color: inherit; text-decoration: none; }
 .saved-button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #e8ebf2; border-radius: 10px; color: #505d73; background: white; font-size: 12px; font-weight: 700; }
 .saved-button svg, .filter-toggle svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .saved-count { min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; color: var(--purple); background: #f0edff; border-radius: 6px; font-size: 10px; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.account-button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--purple); color: #fff; font-size: 11px; font-weight: 800; }
+.account-button.logged-in { color: #5347a8; background: #f0edff; border: 1px solid #ddd7ff; }
 
 main { max-width: 1200px; margin: 0 auto; padding: 0 0 60px; }
 .hero { position: relative; isolation: isolate; min-height: 438px; display: grid; grid-template-columns: 1fr .95fr; align-items: center; overflow: hidden; padding: 38px 44px 38px 46px; background: #fff; border: 1px solid #edf0f5; border-top: 0; border-radius: 0 0 23px 23px; }
@@ -279,6 +282,24 @@ footer { max-width: 1200px; min-height: 68px; display: flex; align-items: center
 .privacy-note { margin: 0; padding: 10px 12px; border: 1px solid #e8e4ff; border-radius: 8px; background: #f8f6ff; color: #77718f; font-size: 10px; line-height: 1.55; }
 .download-link { display: flex; align-items: center; justify-content: center; margin-top: 9px; text-decoration: none; text-align: center; }
 .action-row { display: flex; gap: 8px; }.action-row > * { flex: 1; }
+.pricing-section { padding: 48px 2px 0; }
+.pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.price-card { position: relative; padding: 22px; border: 1px solid #e9edf3; border-radius: 14px; background: #fff; }
+.price-card.featured { border-color: #bfb5fb; box-shadow: 0 14px 35px rgba(104,83,232,.11); }
+.popular-plan { position: absolute; top: -11px; right: 14px; padding: 5px 8px; border-radius: 100px; background: var(--purple); color: #fff; font-size: 8px; font-weight: 800; }
+.plan-name { color: #69758b; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; }
+.price-card h3 { margin: 10px 0 5px; font: 800 27px Manrope, sans-serif; }
+.price-card h3 small { color: #9aa3b3; font-size: 10px; }
+.price-card p { color: #8993a5; font-size: 11px; }
+.price-card ul { display: grid; gap: 7px; margin: 16px 0 18px; padding: 0; color: #68748a; font-size: 10px; list-style: none; }
+.price-card li::before { content: "✓"; margin-right: 7px; color: #56a88c; font-weight: 800; }
+.plan-button { width: 100%; }
+.auth-modal { width: min(100%, 430px); }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 13px; padding: 4px; border-radius: 9px; background: #f2f3f7; }
+.auth-tab { min-height: 36px; border: 0; border-radius: 7px; background: transparent; color: #7c8699; font-size: 11px; font-weight: 800; }
+.auth-tab.active { background: #fff; color: var(--purple); box-shadow: 0 3px 10px rgba(36,43,67,.08); }
+.auth-message { margin-top: 12px; padding: 10px 12px; border: 1px solid #e7e2ff; border-radius: 8px; background: #f7f5ff; color: #6251bd; font-size: 10px; line-height: 1.55; }
+.auth-message.error { border-color: #f1d7da; background: #fff5f6; color: #ad5260; }
 
 @media (max-width: 1240px) { main, footer { margin-right: 5.2vw; margin-left: 5.2vw; } }
 @media (max-width: 800px) {
@@ -286,6 +307,7 @@ footer { max-width: 1200px; min-height: 68px; display: flex; align-items: center
   .tool-layout { grid-template-columns: 1fr; gap: 14px; }.category-row { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: 6px; padding: 14px; }.category-heading { grid-column: 1 / -1; margin: 0 0 3px; }.category-row .category-chip { min-height: 40px; padding: 0 9px; font-size: 10px; }.tool-results .tool-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .more-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service-controls { align-items: flex-start; flex-direction: column; }.service-search { width: min(100%, 360px); }
+  .pricing-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 580px) {
   main, footer { margin-right: 18px; margin-left: 18px; }.topbar { padding: 0 18px; }.main-nav { display: none; }.saved-button { padding: 8px 10px; }
