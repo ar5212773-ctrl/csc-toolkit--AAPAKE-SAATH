@@ -78,7 +78,7 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!configured || !supabase) {
-      showMessage('Account system abhi configure nahi hua. Supabase URL aur anon key config.js mein add karein.', true);
+      showMessage('Login service abhi available nahi hai. Baad mein dobara try karein.', true);
       return;
     }
     const data = new FormData(form);
@@ -107,7 +107,8 @@
         closeAuth();
       }
     } catch (error) {
-      showMessage(error.message || 'Login ya signup complete nahi hua.', true);
+      console.error('Authentication request failed.', error);
+      showMessage('Login ya signup nahi ho paya. Details check karke dobara try karein.', true);
     } finally {
       submit.disabled = false;
       submit.textContent = mode === 'signup' ? 'Create account' : 'Login';
@@ -121,7 +122,7 @@
       return;
     }
     if (!config.razorpayKeyId || !config.subscriptionCreateUrl || !config.subscriptionVerifyUrl) {
-      showMessage('Razorpay backend abhi configure nahi hua. Payment start nahi kiya ja sakta.', true);
+      showMessage('Subscription checkout abhi available nahi hai. Baad mein dobara try karein.', true);
       openAuth();
       return;
     }
