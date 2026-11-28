@@ -27,7 +27,7 @@
       <a class="nav-link active" href="#tools">Tools</a>
       <a class="nav-link" href="#categories">Categories</a>
       <a class="nav-link" href="#csc-services">CSC Services</a>
-      <a class="nav-link" href="#pricing">Premium</a>
+      <a class="nav-link" href="#subscription">Premium</a>
       <a class="nav-link" href="#about">About</a>
     </nav>
     <div class="header-actions">
@@ -136,39 +136,6 @@
       <div class="banner-decoration" aria-hidden="true">✳</div>
     </section>
 
-    <section class="pricing-section" id="pricing">
-      <div class="section-heading">
-        <div>
-          <div class="section-kicker">CSC TOOLKIT PREMIUM</div>
-          <h2>Roz ka kaam, <span>aur fast.</span></h2>
-        </div>
-      </div>
-      <div class="pricing-grid">
-        <article class="price-card">
-          <span class="plan-name">Free</span>
-          <h3>₹0 <small>/ lifetime</small></h3>
-          <p>Daily basic tools ke liye.</p>
-          <ul><li>Basic converters</li><li>Saved tools</li><li>Standard usage</li></ul>
-          <button class="secondary-action plan-button" type="button" data-plan="free">Current plan</button>
-        </article>
-        <article class="price-card featured">
-          <span class="popular-plan">Most popular</span>
-          <span class="plan-name">Premium Monthly</span>
-          <h3>₹99 <small>/ month</small></h3>
-          <p>Heavy daily use ke liye.</p>
-          <ul><li>Premium tools</li><li>Higher limits</li><li>Priority support</li></ul>
-          <button class="primary-action plan-button" type="button" data-plan="monthly">Get Premium</button>
-        </article>
-        <article class="price-card">
-          <span class="plan-name">Premium Yearly</span>
-          <h3>₹799 <small>/ year</small></h3>
-          <p>Year-long savings.</p>
-          <ul><li>Everything in Monthly</li><li>Best annual value</li><li>Priority support</li></ul>
-          <button class="secondary-action plan-button" type="button" data-plan="yearly">Choose Yearly</button>
-        </article>
-      </div>
-    </section>
-
     <section class="converter-section" id="converter">
       <div class="section-heading">
         <div>
@@ -195,12 +162,46 @@
   </main>
 
   <footer>
-    <a class="footer-brand" href="#">csc<span>toolkit</span><small>.in</small></a>
-    <nav class="footer-nav" aria-label="Footer navigation">
-      <a href="#tools">Tools</a><a href="#csc-services">CSC Services</a><a href="#converter">Converter</a><a href="#more-tools">More tools</a>
-    </nav>
-    <span>Made with care for everyday work <b>♥</b></span>
-    <span>© <span id="copyrightYear"></span> CSC Toolkit</span>
+    <section class="pricing-section subscription-section" id="subscription" aria-labelledby="subscriptionTitle">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">CSC TOOLKIT PREMIUM</div>
+          <h2 id="subscriptionTitle">Apna subscription <span>chunein.</span></h2>
+        </div>
+      </div>
+      <div class="pricing-grid">
+        <article class="price-card">
+          <span class="plan-name">Free</span>
+          <h3>₹0 <small>/ lifetime</small></h3>
+          <p>Daily basic tools ke liye.</p>
+          <ul><li>Basic converters</li><li>Saved tools</li><li>Standard usage</li></ul>
+          <button class="secondary-action plan-button" type="button" data-plan="free">Current plan</button>
+        </article>
+        <article class="price-card featured">
+          <span class="popular-plan">Most popular</span>
+          <span class="plan-name">Monthly subscription</span>
+          <h3>₹99 <small>/ month</small></h3>
+          <p>Heavy daily use ke liye.</p>
+          <ul><li>Premium tools</li><li>Higher limits</li><li>Priority support</li></ul>
+          <button class="primary-action plan-button" type="button" data-plan="monthly">Get Premium</button>
+        </article>
+        <article class="price-card">
+          <span class="plan-name">Yearly subscription</span>
+          <h3>₹3,999 <small>/ year</small></h3>
+          <p>Year-long access ke liye.</p>
+          <ul><li>Everything in Monthly</li><li>One year of access</li><li>Priority support</li></ul>
+          <button class="secondary-action plan-button" type="button" data-plan="yearly">Choose Yearly</button>
+        </article>
+      </div>
+    </section>
+    <div class="footer-bottom">
+      <a class="footer-brand" href="#">csc<span>toolkit</span><small>.in</small></a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#tools">Tools</a><a href="#csc-services">CSC Services</a><a href="#converter">Converter</a><a href="#more-tools">More tools</a><a href="#subscription">Subscription</a>
+      </nav>
+      <span>Made with care for everyday work <b>♥</b></span>
+      <span>© <span id="copyrightYear"></span> CSC Toolkit</span>
+    </div>
   </footer>
 
   <div class="modal-backdrop" id="authModal" hidden>
