@@ -36,6 +36,10 @@ a { color: inherit; text-decoration: none; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .account-button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--purple); color: #fff; font-size: 11px; font-weight: 800; }
 .account-button.logged-in { color: #5347a8; background: #f0edff; border: 1px solid #ddd7ff; }
+.account-button.logged-in { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px 4px 5px; }
+.account-avatar { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #ddd7ff; color: #5347a8; font-size: 11px; font-weight: 800; }
+.account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.account-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 main { max-width: 1200px; margin: 0 auto; padding: 0 0 60px; }
 .hero { position: relative; isolation: isolate; min-height: 438px; display: grid; grid-template-columns: 1fr .95fr; align-items: center; overflow: hidden; padding: 38px 44px 38px 46px; background: #fff; border: 1px solid #edf0f5; border-top: 0; border-radius: 0 0 23px 23px; }
@@ -300,6 +304,12 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 2px; color: #a1a9b7; font
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 13px; padding: 4px; border-radius: 9px; background: #f2f3f7; }
 .auth-tab { min-height: 36px; border: 0; border-radius: 7px; background: transparent; color: #7c8699; font-size: 11px; font-weight: 800; }
 .auth-tab.active { background: #fff; color: var(--purple); box-shadow: 0 3px 10px rgba(36,43,67,.08); }
+.google-auth-button { width: 100%; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #e5e9f0; border-radius: 8px; background: #fff; color: #37435a; font-size: 11px; font-weight: 700; }
+.google-auth-button:hover { border-color: #c9c1ff; background: #fbfaff; }
+.google-auth-button:disabled { cursor: wait; opacity: .7; }
+.google-mark { color: #4285f4; font: 800 17px Arial, sans-serif; }
+.auth-divider { display: flex; align-items: center; gap: 10px; color: #a0a7b5; font-size: 9px; }
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #edf0f5; content: ""; }
 .auth-message { margin-top: 12px; padding: 10px 12px; border: 1px solid #e7e2ff; border-radius: 8px; background: #f7f5ff; color: #6251bd; font-size: 10px; line-height: 1.55; }
 .auth-message.error { border-color: #f1d7da; background: #fff5f6; color: #ad5260; }
 
