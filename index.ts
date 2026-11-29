@@ -12,6 +12,19 @@ function json(body: unknown, status = 200) {
   });
 }
 
+async function hmacSha256Hex(secret: string, text: string) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(text));
+  return [...new Uint8Array(signature)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -19,41 +32,39 @@ Deno.serve(async (request) => {
   try {
     const token = request.headers.get("Authorization")?.replace("Bearer ", "");
     if (!token) return json({ error: "Authentication required" }, 401);
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: `Bearer ${token}` } } },
-    );
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData.user) return json({ error: "Invalid session" }, 401);
 
-    const { plan } = await request.json();
-    const plans: Record<string, number> = { monthly: 9900, yearly: 399900 };
-    if (!(plan in plans)) return json({ error: "Invalid plan" }, 400);
-
-    const keyId = Deno.env.get("RAZORPAY_KEY_ID");
-    const keySecret = Deno.env.get("RAZORPAY_KEY_SECRET");
-    if (!keyId || !keySecret) return json({ error: "Razorpay server configuration missing" }, 500);
-
-    const basic = btoa(`${keyId}:${keySecret}`);
-    const response = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${basic}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        amount: plans[plan],
-        currency: "INR",
-        receipt: `csc-${userData.user.id}-${Date.now()}`,
-      }),
-    });
-    if (!response.ok) {
-      const detail = await response.text();
-      return json({ error: "Razorpay order could not be created", detail }, 502);
+    const body = await request.json();
+    const { plan, razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
+    if (!["monthly", "yearly"].includes(plan) || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return json({ error: "Invalid payment response" }, 400);
     }
-    return json(await response.json());
+    const secret = Deno.env.get("RAZORPAY_KEY_SECRET");
+    if (!secret) return json({ error: "Razorpay server configuration missing" }, 500);
+    const expected = await hmacSha256Hex(secret, `${razorpay_order_id}|${razorpay_payment_id}`);
+    if (expected !== razorpay_signature) return json({ error: "Payment signature invalid" }, 400);
+
+    const admin = createClient(supabaseUrl, serviceRoleKey);
+    const periodEnd = new Date();
+    periodEnd.setUTCMonth(periodEnd.getUTCMonth() + (plan === "yearly" ? 12 : 1));
+    const { error } = await admin.from("subscriptions").upsert({
+      user_id: userData.user.id,
+      plan,
+      status: "active",
+      razorpay_order_id,
+      razorpay_payment_id,
+      current_period_end: periodEnd.toISOString(),
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    if (error) return json({ error: "Subscription could not be saved" }, 500);
+    return json({ status: "active", plan, current_period_end: periodEnd.toISOString() });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Server error" }, 500);
   }
