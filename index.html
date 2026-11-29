@@ -168,6 +168,51 @@
   </main>
 
   <footer>
+    <section class="feedback-section" id="feedback" aria-labelledby="feedbackTitle">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">YOUR FEEDBACK</div>
+          <h2 id="feedbackTitle">Aapka feedback, <span>hamari madad.</span></h2>
+          <p class="feedback-intro">Suggestion ya problem bhejein. Feedback dene ke liye login zaroori hai.</p>
+        </div>
+      </div>
+      <div class="feedback-grid">
+        <form class="feedback-form" id="feedbackForm">
+          <label class="feedback-field">
+            <span>Feedback type</span>
+            <select id="feedbackCategory" name="category" required>
+              <option value="suggestion">Suggestion</option>
+              <option value="problem">Problem report</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="feedback-field">
+            <span>Aapka message</span>
+            <textarea id="feedbackMessage" name="message" rows="4" minlength="5" maxlength="1500" required placeholder="Apna feedback yahan likhein..."></textarea>
+          </label>
+          <label class="feedback-check">
+            <input id="feedbackIncludeEmail" type="checkbox">
+            <span>Owner ko mera account email bhejein taaki woh mujhse reply kar sake.</span>
+          </label>
+          <button class="primary-action" id="feedbackSubmit" type="submit">Feedback bhejein</button>
+        </form>
+        <div class="activity-settings">
+          <h3>Live activity sharing</h3>
+          <p>Sharing optional hai; mana karne par bhi tools use kar sakte hain. Hum location/IP nahi maangte. Private alerts har tool open par aa sakte hain (maximum 20 per hour).</p>
+          <label class="feedback-check">
+            <input id="activityEmailOptIn" type="checkbox">
+            <span>Main apna naam, account email aur khole gaye tools owner ko private email se bhejne ki sahmati deta/deti hoon. Email alert ke liye account banne ki tareekh bhi bheji jayegi.</span>
+          </label>
+          <label class="feedback-check">
+            <input id="activityPublicOptIn" type="checkbox">
+            <span>Public popup me mera naam aur tool dikhaya ja sakta hai. Email aur location kabhi public nahi honge.</span>
+          </label>
+          <button class="secondary-action" id="saveActivityConsent" type="button">Save sharing choices</button>
+        </div>
+      </div>
+      <div class="feedback-status" id="feedbackStatus" aria-live="polite" hidden></div>
+      <div class="feedback-status" id="activityStatus" aria-live="polite" hidden></div>
+    </section>
     <section class="pricing-section subscription-section" id="subscription" aria-labelledby="subscriptionTitle">
       <div class="section-heading">
         <div>
@@ -204,7 +249,7 @@
     <div class="footer-bottom">
       <a class="footer-brand" href="#">csc<span>toolkit</span><small>.in</small></a>
       <nav class="footer-nav" aria-label="Footer navigation">
-        <a href="#tools">Tools</a><a href="#csc-services">CSC Services</a><a href="#converter">Converter</a><a href="#more-tools">More tools</a><a href="#subscription">Subscription</a>
+        <a href="#tools">Tools</a><a href="#csc-services">CSC Services</a><a href="#converter">Converter</a><a href="#feedback">Feedback</a><a href="#subscription">Subscription</a>
       </nav>
       <span>Made with care for everyday work <b>♥</b></span>
       <span>© <span id="copyrightYear"></span> CSC Toolkit</span>
@@ -261,6 +306,11 @@
       <div id="modalBody"></div>
       <div class="modal-result" id="modalResult" aria-live="polite" hidden></div>
     </section>
+  </div>
+  <div class="activity-toast" id="activityToast" role="status" aria-live="polite" hidden>
+    <span class="activity-dot" aria-hidden="true"></span>
+    <div><strong id="activityToastTime"></strong><p><b id="activityToastName"></b> opened <span id="activityToastTool"></span></p></div>
+    <button id="activityToastClose" type="button" aria-label="Dismiss activity update">×</button>
   </div>
 </body>
 </html>
