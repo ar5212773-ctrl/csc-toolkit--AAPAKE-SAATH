@@ -4,11 +4,21 @@
   const form = document.getElementById('authForm');
   const message = document.getElementById('authMessage');
   const accountButton = document.getElementById('accountButton');
-  const googleAuthButton = document.getElementById('googleAuthButton');
   const nameField = document.getElementById('signupNameField');
+  const nameInput = document.getElementById('authName');
+  const phoneField = document.getElementById('authPhone').closest('.field');
+  const phoneInput = document.getElementById('authPhone');
+  const otpField = document.getElementById('otpField');
+  const otpInput = document.getElementById('authOtp');
+  const submitButton = document.getElementById('authSubmit');
+  const resendOtpButton = document.getElementById('resendOtpButton');
+  const changePhoneButton = document.getElementById('changePhoneButton');
   let mode = 'login';
   let supabase = null;
   let currentUser = null;
+  let otpSent = false;
+  let pendingPhone = '';
+  nameInput.required = false;
 
   const configured = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase);
 
@@ -21,7 +31,7 @@
   function openAuth() {
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    document.getElementById('authEmail').focus();
+    phoneInput.focus();
   }
 
   function closeAuth() {
@@ -35,16 +45,30 @@
       tab.classList.toggle('active', tab.dataset.authMode === mode);
     });
     nameField.hidden = mode !== 'signup';
-    document.getElementById('authPassword').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
-    document.getElementById('authSubmit').textContent = mode === 'signup' ? 'Create account' : 'Login';
+    nameInput.required = mode === 'signup';
+    resetOtpStage();
     message.hidden = true;
+  }
+
+  function resetOtpStage() {
+    otpSent = false;
+    pendingPhone = '';
+    phoneField.hidden = false;
+    phoneInput.disabled = false;
+    phoneInput.required = true;
+    otpField.hidden = true;
+    otpInput.required = false;
+    otpInput.value = '';
+    resendOtpButton.hidden = true;
+    changePhoneButton.hidden = true;
+    submitButton.textContent = 'Send OTP';
   }
 
   function updateAccount(session) {
     currentUser = session ? session.user : null;
     if (currentUser) {
       const metadata = currentUser.user_metadata || {};
-      const label = metadata.name || metadata.full_name || currentUser.email || 'Account';
+      const label = metadata.name || metadata.full_name || currentUser.email || currentUser.phone || 'Account';
       const initials = label.slice(0, 1).toLocaleUpperCase();
       const avatarUrl = metadata.avatar_url || metadata.picture;
       const avatar = document.createElement('span');
@@ -65,7 +89,7 @@
       accountButton.replaceChildren(avatar, accountName);
       accountButton.classList.add('logged-in');
       accountButton.setAttribute('aria-label', `Account menu for ${label}`);
-      accountButton.title = currentUser.email || label;
+      accountButton.title = currentUser.email || currentUser.phone || label;
     } else {
       accountButton.textContent = 'Login';
       accountButton.classList.remove('logged-in');
@@ -95,24 +119,29 @@
   document.querySelectorAll('[data-auth-mode]').forEach(tab => {
     tab.addEventListener('click', () => setMode(tab.dataset.authMode));
   });
-  googleAuthButton.addEventListener('click', async () => {
-    if (!configured || !supabase) {
-      showMessage('Login service abhi available nahi hai. Baad mein dobara try karein.', true);
-      return;
-    }
-    googleAuthButton.disabled = true;
+  changePhoneButton.addEventListener('click', () => {
+    resetOtpStage();
+    message.hidden = true;
+    phoneInput.focus();
+  });
+  resendOtpButton.addEventListener('click', async () => {
+    if (!configured || !supabase || !pendingPhone) return;
+    resendOtpButton.disabled = true;
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
+      const { error } = await supabase.auth.signInWithOtp({
+        phone: pendingPhone,
         options: {
-          redirectTo: `${window.location.origin}${window.location.pathname}`
+          shouldCreateUser: mode === 'signup',
+          data: mode === 'signup' ? { name: nameInput.value.trim() } : undefined
         }
       });
       if (error) throw error;
+      showMessage(`Naya OTP ${pendingPhone} par bheja gaya.`);
     } catch (error) {
-      console.error('Google sign-in request failed.', error);
-      showMessage('Google se login nahi ho paya. Baad mein dobara try karein.', true);
-      googleAuthButton.disabled = false;
+      console.error('OTP resend failed.', error);
+      showMessage('OTP dobara nahi bheja ja saka. Thodi der baad try karein.', true);
+    } finally {
+      resendOtpButton.disabled = false;
     }
   });
 
@@ -123,39 +152,58 @@
       return;
     }
     const data = new FormData(form);
-    const email = String(data.get('email')).trim();
-    const password = String(data.get('password'));
+    const phone = String(data.get('phone') || phoneInput.value).trim();
     const name = String(data.get('name') || '').trim();
-    if (password.length < 6) {
-      showMessage('Password kam se kam 6 characters ka hona chahiye.', true);
+    if (!otpSent && !/^\+[1-9]\d{7,14}$/.test(phone)) {
+      showMessage('Country code ke saath number likhein, jaise +919876543210.', true);
       return;
     }
-    const submit = document.getElementById('authSubmit');
-    submit.disabled = true;
-    submit.textContent = 'Please wait...';
+    const otp = String(data.get('otp') || '').trim();
+    if (otpSent && !/^\d{6}$/.test(otp)) {
+      showMessage('SMS mein mila 6-digit OTP enter karein.', true);
+      return;
+    }
+    submitButton.disabled = true;
+    submitButton.textContent = otpSent ? 'Verifying...' : 'Sending OTP...';
     try {
-      if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
+      if (!otpSent) {
+        const { error } = await supabase.auth.signInWithOtp({
+          phone,
           options: {
-            data: { name },
-            emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+            shouldCreateUser: mode === 'signup',
+            data: mode === 'signup' ? { name } : undefined
           }
         });
         if (error) throw error;
-        showMessage('Sign up successful. Email confirmation enabled ho to inbox mein confirmation link check karein.');
+        otpSent = true;
+        pendingPhone = phone;
+        phoneField.hidden = true;
+        phoneInput.required = false;
+        otpField.hidden = false;
+        otpInput.required = true;
+        resendOtpButton.hidden = false;
+        changePhoneButton.hidden = false;
+        submitButton.textContent = 'Verify OTP';
+        showMessage(`OTP ${phone} par bheja gaya. SMS check karke code enter karein.`);
+        otpInput.focus();
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.verifyOtp({
+          phone: pendingPhone,
+          token: otp,
+          type: 'sms'
+        });
         if (error) throw error;
         closeAuth();
       }
     } catch (error) {
       console.error('Authentication request failed.', error);
-      showMessage('Login ya signup nahi ho paya. Details check karke dobara try karein.', true);
+      showMessage(otpSent
+        ? 'OTP verify nahi hua. Code check karke dobara try karein.'
+        : 'OTP nahi bheja ja saka. Number check karke dobara try karein.', true);
     } finally {
-      submit.disabled = false;
-      submit.textContent = mode === 'signup' ? 'Create account' : 'Login';
+      submitButton.disabled = false;
+      if (!otpSent) submitButton.textContent = 'Send OTP';
+      else if (!otpField.hidden) submitButton.textContent = 'Verify OTP';
     }
   });
 
