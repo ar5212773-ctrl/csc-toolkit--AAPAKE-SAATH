@@ -7,7 +7,12 @@
   let supabase = null;
   let currentUser = null;
 
-  const configured = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase);
+  const configured = Boolean(
+    config.supabaseUrl
+    && config.supabaseAnonKey
+    && window.supabase
+    && typeof window.supabase.createClient === 'function'
+  );
 
   function showMessage(text, isError = false) {
     message.textContent = text;
@@ -61,9 +66,15 @@
   }
 
   if (configured) {
-    supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
-    supabase.auth.getSession().then(({ data }) => updateAccount(data.session));
-    supabase.auth.onAuthStateChange((_event, session) => updateAccount(session));
+    try {
+      supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+      supabase.auth.getSession()
+        .then(({ data }) => updateAccount(data.session))
+        .catch(error => console.error('Could not restore the Supabase session.', error));
+      supabase.auth.onAuthStateChange((_event, session) => updateAccount(session));
+    } catch (error) {
+      console.error('Could not initialize Supabase authentication.', error);
+    }
   } else {
     accountButton.dataset.unconfigured = 'true';
   }
