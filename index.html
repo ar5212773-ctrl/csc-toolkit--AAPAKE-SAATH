@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js"></script>
-  <script src="auth.js?v=20261129-r1" defer></script>
+  <script src="auth.js?v=20261129-r2" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -209,8 +209,28 @@
     <section class="tool-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <button class="modal-close" id="authModalClose" type="button" aria-label="Close">×</button>
       <div class="modal-eyebrow">CSC Toolkit account</div>
-      <h2 id="authTitle">Login ya signup karein</h2>
-      <p class="modal-description">Naya account banane ya login karne ke liye Google se continue karein.</p>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="modal-description" id="authDescription">Apne account me login karein, ya naya account banayein.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Account action">
+        <button class="auth-tab active" id="authLoginTab" type="button" role="tab" aria-selected="true">Login</button>
+        <button class="auth-tab" id="authSignupTab" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form class="auth-form" id="authForm">
+        <label class="auth-field" id="authNameField" hidden>
+          <span>Name</span>
+          <input id="authName" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Aapka naam">
+        </label>
+        <label class="auth-field">
+          <span>Email</span>
+          <input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Kam se kam 6 characters">
+        </label>
+        <button class="primary-action auth-submit" id="authSubmitButton" type="submit">Login</button>
+      </form>
+      <div class="auth-divider"><span>ya</span></div>
       <button class="google-auth-button" id="googleAuthButton" type="button">
         <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-2 4.7-4.3 6.1v5.1h7c4.1-3.8 5.9-9 5.9-14.9Z"/>
@@ -220,6 +240,7 @@
         </svg>
         Continue with Google
       </button>
+      <p class="auth-google-note">Google se continue karne par pehli baar aapka account automatically ban jayega.</p>
       <div class="auth-message" id="authMessage" aria-live="polite" hidden></div>
     </section>
   </div>
