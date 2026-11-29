@@ -1,25 +1,11 @@
 (function () {
   const config = window.CSC_TOOLKIT_CONFIG || {};
   const modal = document.getElementById('authModal');
-  const form = document.getElementById('authForm');
   const message = document.getElementById('authMessage');
   const accountButton = document.getElementById('accountButton');
   const googleAuthButton = document.getElementById('googleAuthButton');
-  const nameField = document.getElementById('signupNameField');
-  const nameInput = document.getElementById('authName');
-  const phoneField = document.getElementById('authPhone').closest('.field');
-  const phoneInput = document.getElementById('authPhone');
-  const otpField = document.getElementById('otpField');
-  const otpInput = document.getElementById('authOtp');
-  const submitButton = document.getElementById('authSubmit');
-  const resendOtpButton = document.getElementById('resendOtpButton');
-  const changePhoneButton = document.getElementById('changePhoneButton');
-  let mode = 'login';
   let supabase = null;
   let currentUser = null;
-  let otpSent = false;
-  let pendingPhone = '';
-  nameInput.required = false;
 
   const configured = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase);
 
@@ -32,37 +18,12 @@
   function openAuth() {
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    phoneInput.focus();
+    googleAuthButton.focus();
   }
 
   function closeAuth() {
     modal.hidden = true;
     document.body.style.overflow = '';
-  }
-
-  function setMode(nextMode) {
-    mode = nextMode;
-    document.querySelectorAll('[data-auth-mode]').forEach(tab => {
-      tab.classList.toggle('active', tab.dataset.authMode === mode);
-    });
-    nameField.hidden = mode !== 'signup';
-    nameInput.required = mode === 'signup';
-    resetOtpStage();
-    message.hidden = true;
-  }
-
-  function resetOtpStage() {
-    otpSent = false;
-    pendingPhone = '';
-    phoneField.hidden = false;
-    phoneInput.disabled = false;
-    phoneInput.required = true;
-    otpField.hidden = true;
-    otpInput.required = false;
-    otpInput.value = '';
-    resendOtpButton.hidden = true;
-    changePhoneButton.hidden = true;
-    submitButton.textContent = 'Send OTP';
   }
 
   function updateAccount(session) {
@@ -117,9 +78,6 @@
   });
   document.getElementById('authModalClose').addEventListener('click', closeAuth);
   modal.addEventListener('click', event => { if (event.target === modal) closeAuth(); });
-  document.querySelectorAll('[data-auth-mode]').forEach(tab => {
-    tab.addEventListener('click', () => setMode(tab.dataset.authMode));
-  });
   googleAuthButton.addEventListener('click', async () => {
     if (!configured || !supabase) {
       showMessage('Google login abhi available nahi hai. Baad mein dobara try karein.', true);
@@ -138,93 +96,6 @@
       console.error('Google sign-in request failed.', error);
       showMessage('Google login nahi ho paya. Baad mein dobara try karein.', true);
       googleAuthButton.disabled = false;
-    }
-  });
-  changePhoneButton.addEventListener('click', () => {
-    resetOtpStage();
-    message.hidden = true;
-    phoneInput.focus();
-  });
-  resendOtpButton.addEventListener('click', async () => {
-    if (!configured || !supabase || !pendingPhone) return;
-    resendOtpButton.disabled = true;
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        phone: pendingPhone,
-        options: {
-          shouldCreateUser: mode === 'signup',
-          data: mode === 'signup' ? { name: nameInput.value.trim() } : undefined
-        }
-      });
-      if (error) throw error;
-      showMessage(`Naya OTP ${pendingPhone} par bheja gaya.`);
-    } catch (error) {
-      console.error('OTP resend failed.', error);
-      showMessage('OTP dobara nahi bheja ja saka. Thodi der baad try karein.', true);
-    } finally {
-      resendOtpButton.disabled = false;
-    }
-  });
-
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!configured || !supabase) {
-      showMessage('Login service abhi available nahi hai. Baad mein dobara try karein.', true);
-      return;
-    }
-    const data = new FormData(form);
-    const phone = String(data.get('phone') || phoneInput.value).trim();
-    const name = String(data.get('name') || '').trim();
-    if (!otpSent && !/^\+[1-9]\d{7,14}$/.test(phone)) {
-      showMessage('Country code ke saath number likhein, jaise +919876543210.', true);
-      return;
-    }
-    const otp = String(data.get('otp') || '').trim();
-    if (otpSent && !/^\d{6}$/.test(otp)) {
-      showMessage('SMS mein mila 6-digit OTP enter karein.', true);
-      return;
-    }
-    submitButton.disabled = true;
-    submitButton.textContent = otpSent ? 'Verifying...' : 'Sending OTP...';
-    try {
-      if (!otpSent) {
-        const { error } = await supabase.auth.signInWithOtp({
-          phone,
-          options: {
-            shouldCreateUser: mode === 'signup',
-            data: mode === 'signup' ? { name } : undefined
-          }
-        });
-        if (error) throw error;
-        otpSent = true;
-        pendingPhone = phone;
-        phoneField.hidden = true;
-        phoneInput.required = false;
-        otpField.hidden = false;
-        otpInput.required = true;
-        resendOtpButton.hidden = false;
-        changePhoneButton.hidden = false;
-        submitButton.textContent = 'Verify OTP';
-        showMessage(`OTP ${phone} par bheja gaya. SMS check karke code enter karein.`);
-        otpInput.focus();
-      } else {
-        const { error } = await supabase.auth.verifyOtp({
-          phone: pendingPhone,
-          token: otp,
-          type: 'sms'
-        });
-        if (error) throw error;
-        closeAuth();
-      }
-    } catch (error) {
-      console.error('Authentication request failed.', error);
-      showMessage(otpSent
-        ? 'OTP verify nahi hua. Code check karke dobara try karein.'
-        : 'OTP nahi bheja ja saka. Number check karke dobara try karein.', true);
-    } finally {
-      submitButton.disabled = false;
-      if (!otpSent) submitButton.textContent = 'Send OTP';
-      else if (!otpField.hidden) submitButton.textContent = 'Verify OTP';
     }
   });
 
