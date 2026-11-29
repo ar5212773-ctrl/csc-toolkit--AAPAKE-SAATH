@@ -14,9 +14,18 @@
   const authLoginTab = document.getElementById('authLoginTab');
   const authSignupTab = document.getElementById('authSignupTab');
   const googleAuthButton = document.getElementById('googleAuthButton');
+  const feedbackForm = document.getElementById('feedbackForm');
+  const feedbackStatus = document.getElementById('feedbackStatus');
+  const feedbackSubmit = document.getElementById('feedbackSubmit');
+  const activityStatus = document.getElementById('activityStatus');
+  const activityEmailOptIn = document.getElementById('activityEmailOptIn');
+  const activityPublicOptIn = document.getElementById('activityPublicOptIn');
+  const saveActivityConsentButton = document.getElementById('saveActivityConsent');
   let supabase = null;
   let currentUser = null;
   let authMode = 'login';
+  let consentLoadGeneration = 0;
+  let activityConsent = { share_account_email: false, public_display: false };
 
   const configured = Boolean(
     config.supabaseUrl
@@ -61,6 +70,71 @@
     document.body.style.overflow = '';
   }
 
+  function setStatus(element, text, isError = false) {
+    element.textContent = text;
+    element.hidden = false;
+    element.classList.toggle('error', isError);
+  }
+
+  async function loadActivityConsent() {
+    if (!currentUser || !supabase) {
+      activityConsent = { share_account_email: false, public_display: false };
+      activityEmailOptIn.checked = false;
+      activityPublicOptIn.checked = false;
+      return;
+    }
+
+    const userId = currentUser.id;
+    const generation = ++consentLoadGeneration;
+    const { data, error } = await supabase.from('user_activity_consents')
+      .select('share_account_email, public_display, consent_version')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    if (generation !== consentLoadGeneration || !currentUser || currentUser.id !== userId) return;
+    activityConsent = data?.consent_version === 'v2'
+      ? data
+      : { share_account_email: false, public_display: false };
+    activityEmailOptIn.checked = activityConsent.share_account_email;
+    activityPublicOptIn.checked = activityConsent.public_display;
+  }
+
+  async function getAccessToken() {
+    if (!supabase) throw new Error('Supabase authentication is not configured.');
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    const token = data.session?.access_token;
+    if (!token) throw new Error('Pehle apne account me login karein.');
+    return token;
+  }
+
+  async function responseError(response) {
+    const body = await response.text();
+    if (!body) return `Request failed (${response.status}).`;
+    try {
+      const parsed = JSON.parse(body);
+      return parsed.error || body;
+    } catch {
+      return body;
+    }
+  }
+
+  async function trackToolUsage(toolId, toolName) {
+    if (!currentUser || (!activityConsent.share_account_email && !activityConsent.public_display)) return;
+    const token = await getAccessToken();
+    const response = await fetch(`${config.supabaseUrl}/functions/v1/site-activity`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ event_type: 'tool_use', tool_id: toolId, tool_name: toolName })
+    });
+    if (!response.ok) throw new Error(await responseError(response));
+  }
+
+  window.CSCToolkitAuth = {
+    openLogin: openAuth,
+    trackToolUsage
+  };
+
   function updateAccount(session) {
     currentUser = session ? session.user : null;
     if (currentUser) {
@@ -93,6 +167,10 @@
       accountButton.setAttribute('aria-label', 'Login or sign up');
       accountButton.removeAttribute('title');
     }
+    loadActivityConsent().catch(error => {
+      console.error('Could not load activity sharing preferences.', error);
+      setStatus(activityStatus, 'Activity sharing settings load nahi hui. Baad me dobara try karein.', true);
+    });
   }
 
   if (configured) {
@@ -191,6 +269,82 @@
         true
       );
       googleAuthButton.disabled = false;
+    }
+  });
+
+  saveActivityConsentButton.addEventListener('click', async () => {
+    if (!currentUser || !supabase) {
+      setStatus(activityStatus, 'Sharing settings save karne ke liye pehle login karein.', true);
+      openAuth();
+      return;
+    }
+
+    saveActivityConsentButton.disabled = true;
+    consentLoadGeneration += 1;
+    try {
+      const values = {
+        share_account_email: activityEmailOptIn.checked,
+        public_display: activityPublicOptIn.checked
+      };
+      const token = await getAccessToken();
+      const response = await fetch(`${config.supabaseUrl}/functions/v1/site-activity`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          event_type: 'consent_update',
+          share_account_email: values.share_account_email,
+          public_display: values.public_display
+        })
+      });
+      if (!response.ok) throw new Error(await responseError(response));
+      const result = await response.json();
+      activityConsent = values;
+      if (values.share_account_email && result.email_alert && result.email_alert !== 'sent') {
+        setStatus(activityStatus, 'Sharing preference save ho gayi, lekin private email alert configure ya deliver nahi hua.', true);
+      } else {
+        setStatus(
+          activityStatus,
+          values.share_account_email || values.public_display
+            ? 'Aapki sharing preference save ho gayi. Aap kabhi bhi ise band kar sakte hain.'
+            : 'Activity sharing band hai; aapke tools use ka record ya alert nahi bheja jayega.'
+        );
+      }
+    } catch (error) {
+      console.error('Could not save activity sharing preferences.', error);
+      setStatus(activityStatus, error.message || 'Sharing preference save nahi hui.', true);
+    } finally {
+      saveActivityConsentButton.disabled = false;
+    }
+  });
+
+  feedbackForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!currentUser || !supabase) {
+      setStatus(feedbackStatus, 'Feedback bhejne ke liye pehle login karein.', true);
+      openAuth();
+      return;
+    }
+
+    feedbackSubmit.disabled = true;
+    try {
+      const token = await getAccessToken();
+      const response = await fetch(`${config.supabaseUrl}/functions/v1/site-feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          category: document.getElementById('feedbackCategory').value,
+          message: document.getElementById('feedbackMessage').value.trim(),
+          include_account_email: document.getElementById('feedbackIncludeEmail').checked
+        })
+      });
+      if (!response.ok) throw new Error(await responseError(response));
+      feedbackForm.reset();
+      setStatus(feedbackStatus, 'Dhanyavaad! Aapka feedback owner ko bhej diya gaya hai.');
+    } catch (error) {
+      console.error('Could not submit feedback.', error);
+      setStatus(feedbackStatus, error.message || 'Feedback bheja nahi ja saka. Dobara try karein.', true);
+    } finally {
+      feedbackSubmit.disabled = false;
     }
   });
 

@@ -406,6 +406,15 @@ function showTool(toolId) {
     || moreTools.find(item => item.id === toolId)
     || (toolId === 'smart-ai' ? { id: 'smart-ai', name: 'Smart AI Tools', desc: 'AI-assisted CSC tools ke liye quick preview workspace.', category: 'Smart AI', emoji: '🤖', color: 'purple' } : null);
   if (!tool) return;
+  if (window.CSCToolkitAuth) {
+    window.CSCToolkitAuth.trackToolUsage(tool.id, tool.name).catch(error => {
+      console.error('Tool activity could not be sent.', error);
+      const status = document.getElementById('activityStatus');
+      status.textContent = `${error.message || 'Activity update nahi bheja ja saka.'} Tool phir bhi kaam karega.`;
+      status.hidden = false;
+      status.classList.add('error');
+    });
+  }
   lastFocusedElement = document.activeElement;
   document.getElementById('modalIcon').className = `modal-icon icon-${tool.color}`;
   document.getElementById('modalIcon').innerHTML = tool.icon
@@ -1773,6 +1782,52 @@ document.addEventListener('keydown', event => {
 });
 
 document.getElementById('copyrightYear').textContent = new Date().getFullYear();
+
+const activityToast = document.getElementById('activityToast');
+let activityCursor = 0;
+let activityToastTimeout = 0;
+
+function showActivityUpdate(update) {
+  const ageSeconds = Math.max(0, Math.floor((Date.now() - Date.parse(update.created_at)) / 1000));
+  const timeLabel = ageSeconds < 60
+    ? 'Just now'
+    : ageSeconds < 3600 ? `${Math.floor(ageSeconds / 60)} min ago` : 'Recently';
+  document.getElementById('activityToastTime').textContent = timeLabel;
+  document.getElementById('activityToastName').textContent = update.display_name;
+  document.getElementById('activityToastTool').textContent = update.tool_name;
+  activityToast.hidden = false;
+  window.clearTimeout(activityToastTimeout);
+  activityToastTimeout = window.setTimeout(() => { activityToast.hidden = true; }, 7000);
+}
+
+async function refreshActivityFeed() {
+  const supabaseUrl = window.CSC_TOOLKIT_CONFIG?.supabaseUrl;
+  if (!supabaseUrl) return;
+  const query = activityCursor ? `?after=${activityCursor}` : '?initial=1';
+  const response = await fetch(`${supabaseUrl}/functions/v1/site-activity${query}`);
+  if (!response.ok) throw new Error(`Activity feed request failed (${response.status}).`);
+  const result = await response.json();
+  const updates = Array.isArray(result.events) ? result.events : [];
+  activityCursor = Number(result.cursor) || activityCursor;
+  updates.forEach(showActivityUpdate);
+}
+
+document.getElementById('activityToastClose').addEventListener('click', () => {
+  window.clearTimeout(activityToastTimeout);
+  activityToast.hidden = true;
+});
+
+let activityFeedStopped = false;
+function pollActivityFeed() {
+  if (activityFeedStopped) return;
+  refreshActivityFeed().catch(error => {
+    activityFeedStopped = true;
+    console.error('Live activity feed is unavailable.', error);
+  });
+}
+pollActivityFeed();
+window.setInterval(pollActivityFeed, 20000);
+
 renderTools();
 renderServices();
 renderConverters();
