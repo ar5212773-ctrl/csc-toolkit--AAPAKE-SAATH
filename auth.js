@@ -3,9 +3,20 @@
   const modal = document.getElementById('authModal');
   const message = document.getElementById('authMessage');
   const accountButton = document.getElementById('accountButton');
+  const authForm = document.getElementById('authForm');
+  const authTitle = document.getElementById('authTitle');
+  const authDescription = document.getElementById('authDescription');
+  const authNameField = document.getElementById('authNameField');
+  const authNameInput = document.getElementById('authName');
+  const authEmailInput = document.getElementById('authEmail');
+  const authPasswordInput = document.getElementById('authPassword');
+  const authSubmitButton = document.getElementById('authSubmitButton');
+  const authLoginTab = document.getElementById('authLoginTab');
+  const authSignupTab = document.getElementById('authSignupTab');
   const googleAuthButton = document.getElementById('googleAuthButton');
   let supabase = null;
   let currentUser = null;
+  let authMode = 'login';
 
   const configured = Boolean(
     config.supabaseUrl
@@ -20,10 +31,29 @@
     message.classList.toggle('error', isError);
   }
 
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isSignup = mode === 'signup';
+    authNameField.hidden = !isSignup;
+    authNameInput.required = isSignup;
+    authPasswordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
+    authTitle.textContent = isSignup ? 'Create your account' : 'Welcome back';
+    authDescription.textContent = isSignup
+      ? 'Email aur password se apna CSC Toolkit account banayein.'
+      : 'Apne account me login karein, ya naya account banayein.';
+    authSubmitButton.textContent = isSignup ? 'Create account' : 'Login';
+    authLoginTab.classList.toggle('active', !isSignup);
+    authSignupTab.classList.toggle('active', isSignup);
+    authLoginTab.setAttribute('aria-selected', String(!isSignup));
+    authSignupTab.setAttribute('aria-selected', String(isSignup));
+    message.hidden = true;
+  }
+
   function openAuth() {
+    setAuthMode('login');
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    googleAuthButton.focus();
+    authEmailInput.focus();
   }
 
   function closeAuth() {
@@ -89,9 +119,57 @@
   });
   document.getElementById('authModalClose').addEventListener('click', closeAuth);
   modal.addEventListener('click', event => { if (event.target === modal) closeAuth(); });
+  authLoginTab.addEventListener('click', () => setAuthMode('login'));
+  authSignupTab.addEventListener('click', () => setAuthMode('signup'));
+  authForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!configured || !supabase) {
+      showMessage('Login abhi configure nahi hai. config.js settings check karein.', true);
+      return;
+    }
+
+    authSubmitButton.disabled = true;
+    try {
+      const email = authEmailInput.value.trim();
+      const password = authPasswordInput.value;
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name: authNameInput.value.trim() },
+            emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+          }
+        });
+        if (error) throw error;
+        if (data.session) {
+          updateAccount(data.session);
+          closeAuth();
+          return;
+        }
+        showMessage('Account ban gaya. Login se pehle apna email confirm karein.', false);
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        updateAccount(data.session);
+        closeAuth();
+      }
+    } catch (error) {
+      console.error('Email authentication failed.', error);
+      const details = error instanceof Error ? error.message : '';
+      showMessage(
+        details.includes('Invalid login credentials')
+          ? 'Email ya password sahi nahi hai.'
+          : details || 'Account request complete nahi ho saki. Dobara try karein.',
+        true
+      );
+    } finally {
+      authSubmitButton.disabled = false;
+    }
+  });
   googleAuthButton.addEventListener('click', async () => {
     if (!configured || !supabase) {
-      showMessage('Google login abhi available nahi hai. Baad mein dobara try karein.', true);
+      showMessage('Supabase settings load nahi hui hain. config.js settings check karein.', true);
       return;
     }
     googleAuthButton.disabled = true;
@@ -105,7 +183,13 @@
       if (error) throw error;
     } catch (error) {
       console.error('Google sign-in request failed.', error);
-      showMessage('Google login nahi ho paya. Baad mein dobara try karein.', true);
+      const details = error instanceof Error ? error.message : '';
+      showMessage(
+        details
+          ? `Google login nahi ho paya: ${details}`
+          : 'Google login nahi ho paya. Supabase me Google provider aur redirect URL check karein.',
+        true
+      );
       googleAuthButton.disabled = false;
     }
   });
