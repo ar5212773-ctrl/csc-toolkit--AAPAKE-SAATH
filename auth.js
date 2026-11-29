@@ -110,7 +110,7 @@
     }
   });
 
-  async function createOrder(plan) {
+  async function createSubscription(plan) {
     if (!currentUser) {
       openAuth();
       showMessage('Subscription lene se pehle login ya signup karein.', true);
@@ -129,37 +129,37 @@
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ plan })
     });
-    if (!response.ok) throw new Error(await response.text() || 'Payment order create nahi hua.');
-    const order = await response.json();
-    if (!order.id) throw new Error('Payment order id receive nahi hui.');
-    openRazorpay(order, plan, token);
+    if (!response.ok) throw new Error(await response.text() || 'Subscription create nahi hui.');
+    const subscription = await response.json();
+    if (!subscription.id) throw new Error('Subscription ID receive nahi hui.');
+    openRazorpay(subscription, plan, token);
   }
 
-  function openRazorpay(order, plan, token) {
+  function openRazorpay(subscription, plan, token) {
     if (!window.Razorpay) throw new Error('Razorpay checkout load nahi hua. Internet check karke dobara try karein.');
     const checkout = new window.Razorpay({
       key: config.razorpayKeyId,
-      amount: order.amount,
-      currency: order.currency,
       name: 'CSC Toolkit',
-      description: `${plan} premium subscription`,
-      order_id: order.id,
+      description: `${plan} auto-renewing premium subscription`,
+      subscription_id: subscription.id,
       prefill: { email: currentUser.email, name: currentUser.user_metadata?.name || '' },
       handler: async function (payment) {
         try {
+          if (payment.razorpay_subscription_id !== subscription.id) {
+            throw new Error('Razorpay subscription response match nahi hui.');
+          }
           const response = await fetch(config.subscriptionVerifyUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({
               plan,
-              razorpay_order_id: payment.razorpay_order_id,
+              razorpay_subscription_id: payment.razorpay_subscription_id,
               razorpay_payment_id: payment.razorpay_payment_id,
               razorpay_signature: payment.razorpay_signature
             })
           });
           if (!response.ok) throw new Error(await response.text() || 'Payment verify nahi hua.');
-          alert('Payment verified. Aapka premium subscription active ho gaya hai.');
-          window.location.reload();
+          alert('Subscription authorization complete. Razorpay confirmation ke baad premium active ho jayega.');
         } catch (error) {
           alert(error.message || 'Payment verify nahi hua.');
         }
@@ -174,7 +174,7 @@
     button.addEventListener('click', async () => {
       if (button.dataset.plan === 'free') return;
       try {
-        await createOrder(button.dataset.plan);
+        await createSubscription(button.dataset.plan);
       } catch (error) {
         alert(error.message || 'Subscription checkout start nahi ho saka.');
       }

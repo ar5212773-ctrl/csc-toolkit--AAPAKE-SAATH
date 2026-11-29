@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js"></script>
-  <script src="auth.js?v=20261129" defer></script>
+  <script src="auth.js?v=20261129-r1" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -181,18 +181,19 @@
           <span class="popular-plan">Most popular</span>
           <span class="plan-name">Monthly subscription</span>
           <h3>₹99 <small>/ month</small></h3>
-          <p>Heavy daily use ke liye.</p>
+          <p>Heavy daily use ke liye. ₹99 har mahine auto-renew hoga.</p>
           <ul><li>Premium tools</li><li>Higher limits</li><li>Priority support</li></ul>
           <button class="primary-action plan-button" type="button" data-plan="monthly">Get Premium</button>
         </article>
         <article class="price-card">
           <span class="plan-name">Yearly subscription</span>
           <h3>₹3,999 <small>/ year</small></h3>
-          <p>Year-long access ke liye.</p>
+          <p>₹3,999 har saal auto-renew hoga.</p>
           <ul><li>Everything in Monthly</li><li>One year of access</li><li>Priority support</li></ul>
           <button class="secondary-action plan-button" type="button" data-plan="yearly">Choose Yearly</button>
         </article>
       </div>
+      <p class="subscription-renewal-note">Dono plans 100 billing cycles tak auto-renew hote hain. Renewal se pehle Razorpay par cancellation ki ja sakti hai.</p>
     </section>
     <div class="footer-bottom">
       <a class="footer-brand" href="#">csc<span>toolkit</span><small>.in</small></a>
