@@ -4,6 +4,7 @@
   const form = document.getElementById('authForm');
   const message = document.getElementById('authMessage');
   const accountButton = document.getElementById('accountButton');
+  const googleAuthButton = document.getElementById('googleAuthButton');
   const nameField = document.getElementById('signupNameField');
   const nameInput = document.getElementById('authName');
   const phoneField = document.getElementById('authPhone').closest('.field');
@@ -118,6 +119,26 @@
   modal.addEventListener('click', event => { if (event.target === modal) closeAuth(); });
   document.querySelectorAll('[data-auth-mode]').forEach(tab => {
     tab.addEventListener('click', () => setMode(tab.dataset.authMode));
+  });
+  googleAuthButton.addEventListener('click', async () => {
+    if (!configured || !supabase) {
+      showMessage('Google login abhi available nahi hai. Baad mein dobara try karein.', true);
+      return;
+    }
+    googleAuthButton.disabled = true;
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}${window.location.pathname}`
+        }
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error('Google sign-in request failed.', error);
+      showMessage('Google login nahi ho paya. Baad mein dobara try karein.', true);
+      googleAuthButton.disabled = false;
+    }
   });
   changePhoneButton.addEventListener('click', () => {
     resetOtpStage();
