@@ -304,12 +304,15 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 2px; color: #a1a9b7; font
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 13px; padding: 4px; border-radius: 9px; background: #f2f3f7; }
 .auth-tab { min-height: 36px; border: 0; border-radius: 7px; background: transparent; color: #7c8699; font-size: 11px; font-weight: 800; }
 .auth-tab.active { background: #fff; color: var(--purple); box-shadow: 0 3px 10px rgba(36,43,67,.08); }
-.google-auth-button { width: 100%; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #e5e9f0; border-radius: 8px; background: #fff; color: #37435a; font-size: 11px; font-weight: 700; }
-.google-auth-button:hover { border-color: #c9c1ff; background: #fbfaff; }
+.google-auth-button { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 11px; border: 1px solid #dadce0; border-radius: 5px; background: #fff; color: #3c4043; font-size: 13px; font-weight: 600; letter-spacing: .1px; box-shadow: 0 1px 2px rgba(60,64,67,.12); transition: background-color .15s, box-shadow .15s, border-color .15s; }
+.google-auth-button:hover { border-color: #d2e3fc; background: #f8faff; box-shadow: 0 2px 5px rgba(60,64,67,.2); }
 .google-auth-button:disabled { cursor: wait; opacity: .7; }
-.google-mark { color: #4285f4; font: 800 17px Arial, sans-serif; }
-.auth-divider { display: flex; align-items: center; gap: 10px; color: #a0a7b5; font-size: 9px; }
+.google-mark { width: 18px; height: 18px; flex: 0 0 18px; }
+.auth-divider { display: flex; align-items: center; gap: 10px; margin: 15px 0 12px; color: #a0a7b5; font-size: 9px; }
 .auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #edf0f5; content: ""; }
+.phone-auth-heading { display: grid; gap: 3px; margin-bottom: 2px; }
+.phone-auth-heading strong { color: #455168; font-size: 11px; }
+.phone-auth-heading span { color: #929bad; font-size: 9px; }
 .auth-hint { display: block; margin-top: 6px; color: #8a94a7; font-size: 9px; }
 .auth-message { margin-top: 12px; padding: 10px 12px; border: 1px solid #e7e2ff; border-radius: 8px; background: #f7f5ff; color: #6251bd; font-size: 10px; line-height: 1.55; }
 .auth-message.error { border-color: #f1d7da; background: #fff5f6; color: #ad5260; }
