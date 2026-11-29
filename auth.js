@@ -4,6 +4,7 @@
   const form = document.getElementById('authForm');
   const message = document.getElementById('authMessage');
   const accountButton = document.getElementById('accountButton');
+  const googleAuthButton = document.getElementById('googleAuthButton');
   const nameField = document.getElementById('signupNameField');
   let mode = 'login';
   let supabase = null;
@@ -42,14 +43,34 @@
   function updateAccount(session) {
     currentUser = session ? session.user : null;
     if (currentUser) {
-      const label = currentUser.user_metadata?.name || currentUser.email || 'Account';
-      accountButton.textContent = label.split('@')[0];
+      const metadata = currentUser.user_metadata || {};
+      const label = metadata.name || metadata.full_name || currentUser.email || 'Account';
+      const initials = label.slice(0, 1).toLocaleUpperCase();
+      const avatarUrl = metadata.avatar_url || metadata.picture;
+      const avatar = document.createElement('span');
+      avatar.className = 'account-avatar';
+      if (avatarUrl) {
+        const image = document.createElement('img');
+        image.src = avatarUrl;
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => { avatar.textContent = initials; }, { once: true });
+        avatar.append(image);
+      } else {
+        avatar.textContent = initials;
+      }
+      const accountName = document.createElement('span');
+      accountName.className = 'account-name';
+      accountName.textContent = label.split('@')[0];
+      accountButton.replaceChildren(avatar, accountName);
       accountButton.classList.add('logged-in');
       accountButton.setAttribute('aria-label', `Account menu for ${label}`);
+      accountButton.title = currentUser.email || label;
     } else {
       accountButton.textContent = 'Login';
       accountButton.classList.remove('logged-in');
       accountButton.setAttribute('aria-label', 'Login or sign up');
+      accountButton.removeAttribute('title');
     }
   }
 
@@ -74,6 +95,26 @@
   document.querySelectorAll('[data-auth-mode]').forEach(tab => {
     tab.addEventListener('click', () => setMode(tab.dataset.authMode));
   });
+  googleAuthButton.addEventListener('click', async () => {
+    if (!configured || !supabase) {
+      showMessage('Login service abhi available nahi hai. Baad mein dobara try karein.', true);
+      return;
+    }
+    googleAuthButton.disabled = true;
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}${window.location.pathname}`
+        }
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error('Google sign-in request failed.', error);
+      showMessage('Google se login nahi ho paya. Baad mein dobara try karein.', true);
+      googleAuthButton.disabled = false;
+    }
+  });
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -97,7 +138,10 @@
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { name } }
+          options: {
+            data: { name },
+            emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+          }
         });
         if (error) throw error;
         showMessage('Sign up successful. Email confirmation enabled ho to inbox mein confirmation link check karein.');
