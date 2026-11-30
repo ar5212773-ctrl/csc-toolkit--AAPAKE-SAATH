@@ -17,6 +17,57 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      let lastAlertAt = 0;
+
+      function inspectAlert() {
+        const now = Date.now();
+        if (now - lastAlertAt < 1500) return;
+        lastAlertAt = now;
+        window.alert('Developer tools aur source inspection allowed nahi hai.');
+      }
+
+      document.addEventListener('contextmenu', function (event) {
+        event.preventDefault();
+        inspectAlert();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        const key = event.key.toLowerCase();
+        const devToolsShortcut =
+          event.key === 'F12'
+          || (event.ctrlKey && event.shiftKey && ['i', 'j', 'c', 'k'].includes(key))
+          || (event.ctrlKey && ['u', 's', 'p'].includes(key))
+          || (event.metaKey && event.altKey && ['i', 'j', 'c', 'k'].includes(key));
+
+        if (devToolsShortcut) {
+          event.preventDefault();
+          event.stopPropagation();
+          inspectAlert();
+        }
+      }, true);
+
+      document.addEventListener('copy', function (event) {
+        if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
+        event.preventDefault();
+      });
+
+      document.addEventListener('cut', function (event) {
+        if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
+        event.preventDefault();
+      });
+
+      document.addEventListener('dragstart', function (event) {
+        event.preventDefault();
+      });
+
+      document.addEventListener('selectstart', function (event) {
+        if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
+        event.preventDefault();
+      });
+    }());
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js"></script>
