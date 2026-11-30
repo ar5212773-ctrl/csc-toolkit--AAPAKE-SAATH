@@ -18,14 +18,13 @@
   const feedbackStatus = document.getElementById('feedbackStatus');
   const feedbackSubmit = document.getElementById('feedbackSubmit');
   const activityStatus = document.getElementById('activityStatus');
-  const activityEmailOptIn = document.getElementById('activityEmailOptIn');
   const activityPublicOptIn = document.getElementById('activityPublicOptIn');
   const saveActivityConsentButton = document.getElementById('saveActivityConsent');
   let supabase = null;
   let currentUser = null;
   let authMode = 'login';
   let consentLoadGeneration = 0;
-  let activityConsent = { share_account_email: false, public_display: false };
+  let activityConsent = { public_display: false };
 
   const configured = Boolean(
     config.supabaseUrl
@@ -78,8 +77,7 @@
 
   async function loadActivityConsent() {
     if (!currentUser || !supabase) {
-      activityConsent = { share_account_email: false, public_display: false };
-      activityEmailOptIn.checked = false;
+      activityConsent = { public_display: false };
       activityPublicOptIn.checked = false;
       return;
     }
@@ -87,15 +85,14 @@
     const userId = currentUser.id;
     const generation = ++consentLoadGeneration;
     const { data, error } = await supabase.from('user_activity_consents')
-      .select('share_account_email, public_display, consent_version')
+      .select('public_display, consent_version')
       .eq('user_id', userId)
       .maybeSingle();
     if (error) throw error;
     if (generation !== consentLoadGeneration || !currentUser || currentUser.id !== userId) return;
     activityConsent = data?.consent_version === 'v2'
       ? data
-      : { share_account_email: false, public_display: false };
-    activityEmailOptIn.checked = activityConsent.share_account_email;
+      : { public_display: false };
     activityPublicOptIn.checked = activityConsent.public_display;
   }
 
@@ -120,7 +117,7 @@
   }
 
   async function trackToolUsage(toolId, toolName) {
-    if (!currentUser || (!activityConsent.share_account_email && !activityConsent.public_display)) return;
+    if (!currentUser || !activityConsent.public_display) return;
     const token = await getAccessToken();
     const response = await fetch(`${config.supabaseUrl}/functions/v1/site-activity`, {
       method: 'POST',
@@ -283,7 +280,6 @@
     consentLoadGeneration += 1;
     try {
       const values = {
-        share_account_email: activityEmailOptIn.checked,
         public_display: activityPublicOptIn.checked
       };
       const token = await getAccessToken();
@@ -292,23 +288,17 @@
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           event_type: 'consent_update',
-          share_account_email: values.share_account_email,
           public_display: values.public_display
         })
       });
       if (!response.ok) throw new Error(await responseError(response));
-      const result = await response.json();
       activityConsent = values;
-      if (values.share_account_email && result.email_alert && result.email_alert !== 'sent') {
-        setStatus(activityStatus, 'Sharing preference save ho gayi, lekin private email alert configure ya deliver nahi hua.', true);
-      } else {
-        setStatus(
-          activityStatus,
-          values.share_account_email || values.public_display
-            ? 'Aapki sharing preference save ho gayi. Aap kabhi bhi ise band kar sakte hain.'
-            : 'Activity sharing band hai; aapke tools use ka record ya alert nahi bheja jayega.'
-        );
-      }
+      setStatus(
+        activityStatus,
+        values.public_display
+          ? 'Public popup preference save ho gayi. Aap ise kabhi bhi band kar sakte hain.'
+          : 'Public activity popup band hai; aapke tools use ka public record nahi dikhaya jayega.'
+      );
     } catch (error) {
       console.error('Could not save activity sharing preferences.', error);
       setStatus(activityStatus, error.message || 'Sharing preference save nahi hui.', true);
