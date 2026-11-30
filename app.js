@@ -401,11 +401,12 @@ async function generateWhatsAppQr(form) {
   });
 }
 
-function showTool(toolId) {
+async function showTool(toolId) {
   const tool = tools.find(item => item.id === toolId)
     || moreTools.find(item => item.id === toolId)
     || (toolId === 'smart-ai' ? { id: 'smart-ai', name: 'Smart AI Tools', desc: 'AI-assisted CSC tools ke liye quick preview workspace.', category: 'Smart AI', emoji: '🤖', color: 'purple' } : null);
   if (!tool) return;
+  if (window.CSCToolkitAuth && !(await window.CSCToolkitAuth.canUseTools())) return;
   if (window.CSCToolkitAuth) {
     window.CSCToolkitAuth.trackToolUsage(tool.id, tool.name).catch(error => {
       console.error('Tool activity could not be sent.', error);

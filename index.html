@@ -95,6 +95,10 @@
       <button class="account-button" id="accountButton" type="button">Login</button>
     </div>
   </header>
+  <div class="trial-banner" id="trialBanner" role="status" aria-live="polite">
+    <div><strong id="trialBannerTitle">30 din free tools</strong><span id="trialBannerDescription">Tools use karne ke liye login karein.</span></div>
+    <a id="trialBannerAction" href="#subscription">Plans dekhein</a>
+  </div>
 
   <main>
     <section class="hero" id="about">
@@ -269,11 +273,11 @@
       </div>
       <div class="pricing-grid">
         <article class="price-card">
-          <span class="plan-name">Free</span>
-          <h3>₹0 <small>/ lifetime</small></h3>
-          <p>Daily basic tools ke liye.</p>
-          <ul><li>Basic converters</li><li>Saved tools</li><li>Standard usage</li></ul>
-          <button class="secondary-action plan-button" type="button" data-plan="free">Current plan</button>
+          <span class="plan-name">Free trial</span>
+          <h3>₹0 <small>/ 30 days</small></h3>
+          <p>Account banane ke baad 30 din tak sabhi tools use karein.</p>
+          <ul><li>All available tools</li><li>Trial account se linked</li><li>Payment details abhi nahi</li></ul>
+          <button class="secondary-action plan-button" type="button" data-trial-login>Start free trial</button>
         </article>
         <article class="price-card featured">
           <span class="popular-plan">Most popular</span>
@@ -291,6 +295,7 @@
           <button class="secondary-action plan-button" type="button" data-plan="yearly">Choose Yearly</button>
         </article>
       </div>
+      <p class="subscription-status" id="subscriptionStatus" role="status" aria-live="polite" hidden></p>
       <p class="subscription-renewal-note">Dono plans 100 billing cycles tak auto-renew hote hain. Renewal se pehle Razorpay par cancellation ki ja sakti hai.</p>
     </section>
     <div class="footer-bottom">
