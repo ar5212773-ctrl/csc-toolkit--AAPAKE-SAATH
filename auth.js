@@ -4,6 +4,8 @@
   const message = document.getElementById('authMessage');
   const accountButton = document.getElementById('accountButton');
   const subscriptionStatus = document.getElementById('subscriptionStatus');
+  const trialExpiredStatus = document.getElementById('trialExpiredStatus');
+  const trialExpiredScreen = document.getElementById('trialExpiredScreen');
   const authForm = document.getElementById('authForm');
   const authTitle = document.getElementById('authTitle');
   const authDescription = document.getElementById('authDescription');
@@ -76,6 +78,27 @@
     element.classList.toggle('error', isError);
   }
 
+  function setSubscriptionStatus(text, isError = false) {
+    setStatus(subscriptionStatus, text, isError);
+    if (!trialExpiredScreen.hidden) setStatus(trialExpiredStatus, text, isError);
+  }
+
+  async function hasActiveSubscription() {
+    if (!supabase) throw new Error('Subscription database is not configured.');
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const user = sessionData.session?.user;
+    if (!user) return false;
+
+    const { data, error } = await supabase.from('subscriptions')
+      .select('status, current_period_end')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (error) throw error;
+    const periodEnd = Date.parse(data?.current_period_end || '');
+    return data?.status === 'active' && Number.isFinite(periodEnd) && periodEnd > Date.now();
+  }
+
   async function loadActivityConsent() {
     if (!currentUser || !supabase) {
       activityConsent = { public_display: false };
@@ -130,7 +153,8 @@
 
   window.CSCToolkitAuth = {
     openLogin: openAuth,
-    trackToolUsage
+    trackToolUsage,
+    hasActiveSubscription
   };
 
   function updateAccount(session) {
@@ -169,6 +193,7 @@
       console.error('Could not load activity sharing preferences.', error);
       setStatus(activityStatus, 'Activity sharing settings load nahi hui. Baad me dobara try karein.', true);
     });
+    window.dispatchEvent(new Event('csc-auth-updated'));
   }
 
   if (configured) {
@@ -363,19 +388,17 @@
       return;
     }
     if (!config.razorpayKeyId || !config.subscriptionCreateUrl || !config.subscriptionVerifyUrl) {
-      setStatus(subscriptionStatus, 'Payment checkout setup pending hai: Razorpay Key ID, subscription function URLs, Razorpay plan IDs aur Supabase secrets configure karne ke baad hi payment li ja sakti hai.', true);
-      document.getElementById('subscription').scrollIntoView({ behavior: 'smooth' });
+      setSubscriptionStatus('Payment setup pending hai: Razorpay Key ID, monthly/yearly plan IDs, Supabase secrets aur deployed Edge Functions configure hone ke baad hi payment li ja sakti hai.', true);
+      if (trialExpiredScreen.hidden) document.getElementById('subscription').scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    const session = await supabase.auth.getSession();
-    const token = session.data.session?.access_token;
-    if (!token) throw new Error('Authentication session expire ho gaya. Dobara login karein.');
+    const token = await getAccessToken();
     const response = await fetch(config.subscriptionCreateUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ plan })
     });
-    if (!response.ok) throw new Error(await response.text() || 'Subscription create nahi hui.');
+    if (!response.ok) throw new Error(await responseError(response));
     const subscription = await response.json();
     if (!subscription.id) throw new Error('Subscription ID receive nahi hui.');
     openRazorpay(subscription, plan, token);
@@ -404,10 +427,16 @@
               razorpay_signature: payment.razorpay_signature
             })
           });
-          if (!response.ok) throw new Error(await response.text() || 'Payment verify nahi hua.');
-          alert('Payment authorization ho gaya. Razorpay subscription active hote hi tools access khul jayega.');
+          if (!response.ok) throw new Error(await responseError(response));
+          const result = await response.json();
+          setSubscriptionStatus(
+            result.status === 'active'
+              ? 'Subscription active hai. Premium access check ho raha hai.'
+              : 'Payment authorization verify ho gaya. Razorpay subscription active hote hi tools access khul jayega; access check button dabayein.'
+          );
+          window.dispatchEvent(new Event('csc-subscription-updated'));
         } catch (error) {
-          alert(error.message || 'Payment verify nahi hua.');
+          setSubscriptionStatus(error.message || 'Payment verify nahi hua.', true);
         }
       },
       modal: { ondismiss: function () {} },
@@ -422,7 +451,7 @@
       try {
         await createSubscription(button.dataset.plan);
       } catch (error) {
-        alert(error.message || 'Subscription checkout start nahi ho saka.');
+        setSubscriptionStatus(error.message || 'Subscription checkout start nahi ho saka.', true);
       }
     });
   });

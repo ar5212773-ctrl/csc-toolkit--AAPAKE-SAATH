@@ -1837,20 +1837,84 @@ function initializeFreeAccessPeriod() {
   const expiredScreen = document.getElementById('trialExpiredScreen');
   const expiredTitle = document.getElementById('trialExpiredTitle');
   const expiredMessage = document.getElementById('trialExpiredMessage');
+  const expiredStatus = document.getElementById('trialExpiredStatus');
+  const loginButton = document.getElementById('trialExpiredLogin');
+  const accessCheckButton = document.getElementById('checkSubscriptionAccess');
   let startedAt;
+  let freeAccessGranted = false;
+  let expiryCheckStarted = false;
+  let accessCheckInProgress = false;
 
   function closeWebsite(title, message) {
+    const wasHidden = expiredScreen.hidden;
     expiredTitle.textContent = title;
     expiredMessage.textContent = message;
     expiredScreen.hidden = false;
     document.body.style.overflow = 'hidden';
     Array.from(document.body.children).forEach(element => {
-      if (element === expiredScreen) return;
+      if (element === expiredScreen || element.id === 'authModal' || element.dataset.trialBlocked === 'true') return;
+      element.dataset.trialBlocked = 'true';
       element.inert = true;
       element.setAttribute('aria-hidden', 'true');
     });
-    expiredTitle.focus();
+    if (wasHidden) expiredTitle.focus();
   }
+
+  function reopenWebsite() {
+    freeAccessGranted = true;
+    expiredScreen.hidden = true;
+    document.body.style.overflow = '';
+    document.querySelectorAll('[data-trial-blocked="true"]').forEach(element => {
+      element.inert = false;
+      element.removeAttribute('aria-hidden');
+      delete element.dataset.trialBlocked;
+    });
+    bannerTitle.textContent = 'Premium access active';
+    bannerDescription.textContent = 'Aapka active subscription hai. Premium tools use karein.';
+    expiredStatus.hidden = true;
+  }
+
+  async function checkSubscriptionAccess() {
+    if (accessCheckInProgress || freeAccessGranted) return;
+    accessCheckInProgress = true;
+    accessCheckButton.disabled = true;
+    expiredStatus.hidden = false;
+    expiredStatus.classList.remove('error');
+    expiredStatus.textContent = 'Subscription status check ho raha hai...';
+    try {
+      if (!window.CSCToolkitAuth?.hasActiveSubscription) {
+        throw new Error('Subscription status service abhi available nahi hai.');
+      }
+      const active = await window.CSCToolkitAuth.hasActiveSubscription();
+      if (active) {
+        reopenWebsite();
+        return;
+      }
+      expiredStatus.textContent = 'Is account par active paid subscription nahi mili. Login karke plan choose karein.';
+    } catch (error) {
+      console.error('Could not check subscription access.', error);
+      expiredStatus.textContent = `Subscription status check nahi ho saka: ${error.message || 'Dobara try karein.'}`;
+      expiredStatus.classList.add('error');
+    } finally {
+      accessCheckInProgress = false;
+      accessCheckButton.disabled = false;
+    }
+  }
+
+  loginButton.addEventListener('click', () => {
+    if (window.CSCToolkitAuth?.openLogin) {
+      window.CSCToolkitAuth.openLogin();
+      return;
+    }
+    expiredStatus.hidden = false;
+    expiredStatus.textContent = 'Login abhi configure nahi hai.';
+    expiredStatus.classList.add('error');
+  });
+  accessCheckButton.addEventListener('click', checkSubscriptionAccess);
+  window.addEventListener('csc-subscription-updated', checkSubscriptionAccess);
+  window.addEventListener('csc-auth-updated', () => {
+    if (!expiredScreen.hidden) checkSubscriptionAccess();
+  });
 
   try {
     const savedStart = Number(window.localStorage.getItem(storageKey));
@@ -1864,19 +1928,25 @@ function initializeFreeAccessPeriod() {
     console.error('Could not start the free access timer.', error);
     closeWebsite(
       'Free access timer nahi chal saka',
-      'Website ko free-access duration save karne ke liye browser storage allow karna zaroori hai.'
+      'Free access timer ke liye browser storage allow karein, ya active subscription check karein.'
     );
+    checkSubscriptionAccess();
     return;
   }
 
   const endsAt = startedAt + duration;
   function updateFreeAccess() {
+    if (freeAccessGranted) return;
     const remaining = endsAt - Date.now();
     if (remaining <= 0) {
       closeWebsite(
         '30 din ka free access khatam ho gaya',
-        'Is browser par free access period poora ho chuka hai. Abhi ke liye website access band hai.'
+        'Tools continue karne ke liye login karke subscription activate karein. Active subscribers apna access check kar sakte hain.'
       );
+      if (!expiryCheckStarted) {
+        expiryCheckStarted = true;
+        checkSubscriptionAccess();
+      }
       return;
     }
     const daysLeft = Math.ceil(remaining / (24 * 60 * 60 * 1000));
