@@ -325,26 +325,43 @@
       return;
     }
 
+    const category = document.getElementById('feedbackCategory').value;
+    const message = document.getElementById('feedbackMessage').value.trim();
+    if (!category || message.length < 5 || message.length > 1500) {
+      setStatus(feedbackStatus, 'Feedback type chunein aur 5 se 1500 aksharon ka message likhein.', true);
+      return;
+    }
+
+    feedbackStatus.hidden = true;
     feedbackSubmit.disabled = true;
+    feedbackSubmit.textContent = 'Bheja ja raha hai...';
     try {
       const token = await getAccessToken();
       const response = await fetch(`${config.supabaseUrl}/functions/v1/site-feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          category: document.getElementById('feedbackCategory').value,
-          message: document.getElementById('feedbackMessage').value.trim(),
+          category,
+          message,
           include_account_email: document.getElementById('feedbackIncludeEmail').checked
         })
       });
-      if (!response.ok) throw new Error(await responseError(response));
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error || await responseError(response));
       feedbackForm.reset();
-      setStatus(feedbackStatus, 'Dhanyavaad! Aapka feedback owner ko bhej diya gaya hai.');
+      setStatus(
+        feedbackStatus,
+        result?.email_delivered === false
+          ? 'Aapka feedback save ho gaya hai, lekin email notification abhi nahi bheji ja saki.'
+          : 'Dhanyavaad! Aapka feedback owner ko bhej diya gaya hai.',
+        result?.email_delivered === false
+      );
     } catch (error) {
       console.error('Could not submit feedback.', error);
       setStatus(feedbackStatus, error.message || 'Feedback bheja nahi ja saka. Dobara try karein.', true);
     } finally {
       feedbackSubmit.disabled = false;
+      feedbackSubmit.textContent = 'Feedback bhejein';
     }
   });
 
