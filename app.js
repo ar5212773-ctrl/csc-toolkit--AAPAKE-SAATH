@@ -1614,10 +1614,6 @@ moreToolsGrid.addEventListener('click', event => {
   const openButton = event.target.closest('[data-open]');
   if (openButton) showTool(openButton.dataset.open);
 });
-document.querySelectorAll('[data-open="smart-ai"]').forEach(button => {
-  button.addEventListener('click', () => showTool('smart-ai'));
-});
-
 document.querySelectorAll('#categories button[data-category]').forEach(button => button.addEventListener('click', () => {
   state.category = button.dataset.category;
   renderTools();
