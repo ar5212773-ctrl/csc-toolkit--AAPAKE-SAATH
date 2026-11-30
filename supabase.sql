@@ -65,8 +65,8 @@ alter table public.site_activity_events enable row level security;
 create table if not exists public.feedback_messages (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  category text not null,
-  message text not null,
+  category text not null check (category in ('suggestion', 'problem', 'other')),
+  message text not null check (char_length(message) between 5 and 1500),
   reply_email text,
   created_at timestamptz not null default now()
 );
