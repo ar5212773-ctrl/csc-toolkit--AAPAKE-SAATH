@@ -3,12 +3,7 @@
   const modal = document.getElementById('authModal');
   const message = document.getElementById('authMessage');
   const accountButton = document.getElementById('accountButton');
-  const trialBanner = document.getElementById('trialBanner');
-  const trialBannerTitle = document.getElementById('trialBannerTitle');
-  const trialBannerDescription = document.getElementById('trialBannerDescription');
-  const trialBannerAction = document.getElementById('trialBannerAction');
   const subscriptionStatus = document.getElementById('subscriptionStatus');
-  const trialLoginButton = document.querySelector('[data-trial-login]');
   const authForm = document.getElementById('authForm');
   const authTitle = document.getElementById('authTitle');
   const authDescription = document.getElementById('authDescription');
@@ -30,9 +25,6 @@
   let currentUser = null;
   let authMode = 'login';
   let consentLoadGeneration = 0;
-  let entitlementGeneration = 0;
-  let entitlementPromise = Promise.resolve();
-  let entitlement = { status: 'anonymous' };
   let activityConsent = { public_display: false };
 
   const configured = Boolean(
@@ -82,95 +74,6 @@
     element.textContent = text;
     element.hidden = false;
     element.classList.toggle('error', isError);
-  }
-
-  function updateTrialBanner() {
-    const state = entitlement.status;
-    trialBanner.dataset.state = state;
-    if (state === 'anonymous') {
-      trialBannerTitle.textContent = '30 din free tools';
-      trialBannerDescription.textContent = 'Account banakar login karein; tools use karne ke liye sign in zaroori hai.';
-      trialBannerAction.textContent = 'Login / Sign up';
-      trialLoginButton.textContent = 'Start free trial';
-      return;
-    }
-    if (state === 'checking') {
-      trialBannerTitle.textContent = 'Trial status check ho raha hai';
-      trialBannerDescription.textContent = 'Aapka account verify kar rahe hain.';
-      trialBannerAction.textContent = 'Plans dekhein';
-      trialLoginButton.textContent = 'Checking account...';
-      return;
-    }
-    if (state === 'trial') {
-      const daysLeft = Math.max(1, Math.ceil((entitlement.trialEndsAt - Date.now()) / 86400000));
-      trialBannerTitle.textContent = `30 din free tools — ${daysLeft} din baaki`;
-      trialBannerDescription.textContent = 'Trial khatam hone ke baad sabhi tools ke liye subscription chahiye.';
-      trialBannerAction.textContent = 'Subscription plans';
-      trialLoginButton.textContent = 'View subscription plans';
-      return;
-    }
-    if (state === 'active') {
-      trialBannerTitle.textContent = 'Subscription active';
-      trialBannerDescription.textContent = entitlement.periodEndsAt
-        ? `Tools access ${new Date(entitlement.periodEndsAt).toLocaleDateString()} tak active hai.`
-        : 'Aapke sabhi tools available hain.';
-      trialBannerAction.textContent = 'Manage plan';
-      trialLoginButton.textContent = 'View subscription';
-      return;
-    }
-    if (state === 'expired') {
-      trialBannerTitle.textContent = 'Free trial khatam ho gaya';
-      trialBannerDescription.textContent = 'Tools dobara use karne ke liye subscription activate karein.';
-      trialBannerAction.textContent = 'Activate subscription';
-      trialLoginButton.textContent = 'Activate subscription';
-      return;
-    }
-    trialBannerTitle.textContent = 'Trial status verify nahi ho saka';
-    trialBannerDescription.textContent = 'Account check ke bina tools open nahi honge. Connection check karke refresh karein.';
-    trialBannerAction.textContent = 'Plans dekhein';
-    trialLoginButton.textContent = 'Check subscription';
-  }
-
-  async function refreshEntitlement() {
-    const user = currentUser;
-    const generation = ++entitlementGeneration;
-    if (!user || !supabase) {
-      entitlement = { status: 'anonymous' };
-      entitlementPromise = Promise.resolve();
-      updateTrialBanner();
-      return;
-    }
-
-    entitlement = { status: 'checking' };
-    updateTrialBanner();
-    entitlementPromise = (async () => {
-      try {
-        const { data, error } = await supabase.from('subscriptions')
-          .select('status, current_period_end')
-          .eq('user_id', user.id)
-          .maybeSingle();
-        if (error) throw error;
-        if (generation !== entitlementGeneration || currentUser?.id !== user.id) return;
-
-        const periodEndsAt = data?.current_period_end ? Date.parse(data.current_period_end) : 0;
-        if (data?.status === 'active' && periodEndsAt > Date.now()) {
-          entitlement = { status: 'active', periodEndsAt };
-        } else {
-          const createdAt = Date.parse(user.created_at);
-          if (!Number.isFinite(createdAt)) throw new Error('Account creation date is unavailable.');
-          const trialEndsAt = createdAt + 30 * 86400000;
-          entitlement = Date.now() < trialEndsAt
-            ? { status: 'trial', trialEndsAt }
-            : { status: 'expired' };
-        }
-      } catch (error) {
-        if (generation !== entitlementGeneration || currentUser?.id !== user.id) return;
-        console.error('Could not verify the account trial or subscription.', error);
-        entitlement = { status: 'error' };
-      }
-      updateTrialBanner();
-    })();
-    await entitlementPromise;
   }
 
   async function loadActivityConsent() {
@@ -227,28 +130,11 @@
 
   window.CSCToolkitAuth = {
     openLogin: openAuth,
-    trackToolUsage,
-    canUseTools: async function () {
-      if (!currentUser) {
-        openAuth();
-        return false;
-      }
-      await entitlementPromise;
-      if (entitlement.status === 'trial' || entitlement.status === 'active') return true;
-      if (entitlement.status === 'expired') {
-        document.getElementById('subscription').scrollIntoView({ behavior: 'smooth' });
-        setStatus(subscriptionStatus, 'Aapka 30 din ka free trial khatam ho gaya. Tools use karne ke liye monthly ya yearly subscription activate karein.', true);
-      } else {
-        setStatus(subscriptionStatus, 'Trial ya subscription verify nahi ho saka. Connection check karke page refresh karein.', true);
-        document.getElementById('subscription').scrollIntoView({ behavior: 'smooth' });
-      }
-      return false;
-    }
+    trackToolUsage
   };
 
   function updateAccount(session) {
     currentUser = session ? session.user : null;
-    refreshEntitlement();
     if (currentUser) {
       const metadata = currentUser.user_metadata || {};
       const label = metadata.name || metadata.full_name || currentUser.email || currentUser.phone || 'Account';
@@ -306,18 +192,6 @@
       return;
     }
     openAuth();
-  });
-  trialBannerAction.addEventListener('click', event => {
-    if (currentUser) return;
-    event.preventDefault();
-    openAuth();
-  });
-  document.querySelector('[data-trial-login]').addEventListener('click', () => {
-    if (!currentUser) {
-      openAuth();
-    } else {
-      document.getElementById('subscription').scrollIntoView({ behavior: 'smooth' });
-    }
   });
   document.getElementById('authModalClose').addEventListener('click', closeAuth);
   modal.addEventListener('click', event => { if (event.target === modal) closeAuth(); });
@@ -531,7 +405,6 @@
             })
           });
           if (!response.ok) throw new Error(await response.text() || 'Payment verify nahi hua.');
-          await refreshEntitlement();
           alert('Payment authorization ho gaya. Razorpay subscription active hote hi tools access khul jayega.');
         } catch (error) {
           alert(error.message || 'Payment verify nahi hua.');
@@ -554,8 +427,4 @@
     });
   });
 
-  window.setInterval(() => {
-    if (currentUser) refreshEntitlement();
-    else updateTrialBanner();
-  }, 60000);
 })();

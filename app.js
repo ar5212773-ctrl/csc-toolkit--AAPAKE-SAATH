@@ -406,7 +406,6 @@ async function showTool(toolId) {
     || moreTools.find(item => item.id === toolId)
     || (toolId === 'smart-ai' ? { id: 'smart-ai', name: 'Smart AI Tools', desc: 'AI-assisted CSC tools ke liye quick preview workspace.', category: 'Smart AI', emoji: '🤖', color: 'purple' } : null);
   if (!tool) return;
-  if (window.CSCToolkitAuth && !(await window.CSCToolkitAuth.canUseTools())) return;
   if (window.CSCToolkitAuth) {
     window.CSCToolkitAuth.trackToolUsage(tool.id, tool.name).catch(error => {
       console.error('Tool activity could not be sent.', error);
@@ -1829,3 +1828,68 @@ renderTools();
 renderServices();
 renderConverters();
 renderMoreTools();
+
+function initializeFreeAccessPeriod() {
+  const storageKey = 'csc-toolkit-first-visit';
+  const duration = 30 * 24 * 60 * 60 * 1000;
+  const bannerTitle = document.getElementById('trialBannerTitle');
+  const bannerDescription = document.getElementById('trialBannerDescription');
+  const expiredScreen = document.getElementById('trialExpiredScreen');
+  const expiredTitle = document.getElementById('trialExpiredTitle');
+  const expiredMessage = document.getElementById('trialExpiredMessage');
+  let startedAt;
+
+  function closeWebsite(title, message) {
+    expiredTitle.textContent = title;
+    expiredMessage.textContent = message;
+    expiredScreen.hidden = false;
+    document.body.style.overflow = 'hidden';
+    Array.from(document.body.children).forEach(element => {
+      if (element === expiredScreen) return;
+      element.inert = true;
+      element.setAttribute('aria-hidden', 'true');
+    });
+    expiredTitle.focus();
+  }
+
+  try {
+    const savedStart = Number(window.localStorage.getItem(storageKey));
+    if (Number.isFinite(savedStart) && savedStart > 0 && savedStart <= Date.now()) {
+      startedAt = savedStart;
+    } else {
+      startedAt = Date.now();
+      window.localStorage.setItem(storageKey, String(startedAt));
+    }
+  } catch (error) {
+    console.error('Could not start the free access timer.', error);
+    closeWebsite(
+      'Free access timer nahi chal saka',
+      'Website ko free-access duration save karne ke liye browser storage allow karna zaroori hai.'
+    );
+    return;
+  }
+
+  const endsAt = startedAt + duration;
+  function updateFreeAccess() {
+    const remaining = endsAt - Date.now();
+    if (remaining <= 0) {
+      closeWebsite(
+        '30 din ka free access khatam ho gaya',
+        'Is browser par free access period poora ho chuka hai. Abhi ke liye website access band hai.'
+      );
+      return;
+    }
+    const daysLeft = Math.ceil(remaining / (24 * 60 * 60 * 1000));
+    bannerTitle.textContent = `30 din free tools — ${daysLeft} din baaki`;
+    bannerDescription.textContent = 'Pehli visit se 30 din tak website ke tools free use karein.';
+  }
+
+  updateFreeAccess();
+  window.setInterval(updateFreeAccess, 60000);
+  window.addEventListener('focus', updateFreeAccess);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateFreeAccess();
+  });
+}
+
+initializeFreeAccessPeriod();

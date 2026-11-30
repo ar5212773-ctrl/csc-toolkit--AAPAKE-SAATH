@@ -96,8 +96,8 @@
     </div>
   </header>
   <div class="trial-banner" id="trialBanner" role="status" aria-live="polite">
-    <div><strong id="trialBannerTitle">30 din free tools</strong><span id="trialBannerDescription">Tools use karne ke liye login karein.</span></div>
-    <a id="trialBannerAction" href="#subscription">Plans dekhein</a>
+    <div><strong id="trialBannerTitle">30 din free tools</strong><span id="trialBannerDescription">Pehli visit se 30 din tak website ke tools free use karein.</span></div>
+    <a id="trialBannerAction" href="#tools">Explore tools</a>
   </div>
 
   <main>
@@ -275,9 +275,9 @@
         <article class="price-card">
           <span class="plan-name">Free trial</span>
           <h3>₹0 <small>/ 30 days</small></h3>
-          <p>Account banane ke baad 30 din tak sabhi tools use karein.</p>
-          <ul><li>All available tools</li><li>Trial account se linked</li><li>Payment details abhi nahi</li></ul>
-          <button class="secondary-action plan-button" type="button" data-trial-login>Start free trial</button>
+          <p>Pehli website visit ke baad 30 din tak tools use karein.</p>
+          <ul><li>All available tools</li><li>Sign-in ki zaroorat nahi</li><li>Payment details abhi nahi</li></ul>
+          <a class="secondary-action plan-button" href="#tools">Explore tools</a>
         </article>
         <article class="price-card featured">
           <span class="popular-plan">Most popular</span>
@@ -307,6 +307,15 @@
       <span>© <span id="copyrightYear"></span> CSC Toolkit</span>
     </div>
   </footer>
+
+  <div class="trial-expired-screen" id="trialExpiredScreen" role="dialog" aria-modal="true" aria-labelledby="trialExpiredTitle" hidden>
+    <div class="trial-expired-card">
+      <span class="trial-expired-brand">csc<span>toolkit</span><small>.in</small></span>
+      <div class="section-kicker">FREE ACCESS PERIOD</div>
+      <h1 id="trialExpiredTitle" tabindex="-1">30 din ka free access khatam ho gaya</h1>
+      <p id="trialExpiredMessage">Is browser par free access period poora ho chuka hai. Abhi ke liye website access band hai.</p>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="authModal" hidden>
     <section class="tool-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
