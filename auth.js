@@ -10,9 +10,12 @@
   const authTitle = document.getElementById('authTitle');
   const authDescription = document.getElementById('authDescription');
   const authNameField = document.getElementById('authNameField');
+  const authPasswordField = document.getElementById('authPasswordField');
+  const authOtpField = document.getElementById('authOtpField');
   const authNameInput = document.getElementById('authName');
   const authEmailInput = document.getElementById('authEmail');
   const authPasswordInput = document.getElementById('authPassword');
+  const authOtpInput = document.getElementById('authOtp');
   const authSubmitButton = document.getElementById('authSubmitButton');
   const resendConfirmationButton = document.getElementById('resendConfirmationButton');
   const authLoginTab = document.getElementById('authLoginTab');
@@ -27,6 +30,7 @@
   let supabase = null;
   let currentUser = null;
   let authMode = 'login';
+  let awaitingEmailOtp = false;
   let consentLoadGeneration = 0;
   let activityConsent = { public_display: false };
 
@@ -51,15 +55,23 @@
 
   function setAuthMode(mode) {
     authMode = mode;
+    awaitingEmailOtp = false;
     const isSignup = mode === 'signup';
     authNameField.hidden = !isSignup;
     authNameInput.required = isSignup;
+    authPasswordField.hidden = false;
+    authPasswordInput.required = true;
+    authOtpField.hidden = true;
+    authOtpInput.required = false;
+    authOtpInput.value = '';
+    authEmailInput.readOnly = false;
     authPasswordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
     authTitle.textContent = isSignup ? 'Create your account' : 'Welcome back';
     authDescription.textContent = isSignup
       ? 'Account banane ke baad email confirm karke login karein.'
       : 'Apne account me login karein, ya naya account banayein.';
     authSubmitButton.textContent = isSignup ? 'Create account' : 'Login';
+    resendConfirmationButton.textContent = 'Confirmation email resend karein';
     authLoginTab.classList.toggle('active', !isSignup);
     authSignupTab.classList.toggle('active', isSignup);
     authLoginTab.setAttribute('aria-selected', String(!isSignup));
@@ -283,6 +295,19 @@
     authSubmitButton.disabled = true;
     try {
       const email = authEmailInput.value.trim();
+      if (awaitingEmailOtp) {
+        const { data, error } = await supabase.auth.verifyOtp({
+          email,
+          token: authOtpInput.value.trim(),
+          type: 'signup'
+        });
+        if (error) throw error;
+        if (!data.session) throw new Error('Email confirmation complete nahi ho saki. Code dobara check karein.');
+        updateAccount(data.session);
+        closeAuth();
+        return;
+      }
+
       const password = authPasswordInput.value;
       if (authMode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
@@ -299,9 +324,21 @@
           closeAuth();
           return;
         }
+        awaitingEmailOtp = true;
+        authNameField.hidden = true;
+        authNameInput.required = false;
+        authPasswordField.hidden = true;
+        authPasswordInput.required = false;
+        authEmailInput.readOnly = true;
+        authOtpField.hidden = false;
+        authOtpInput.required = true;
+        authDescription.textContent = 'Email par bheja 6-digit confirmation code enter karein.';
+        authSubmitButton.textContent = 'Confirm email';
+        resendConfirmationButton.textContent = 'OTP resend karein';
         resendConfirmationButton.hidden = false;
+        authOtpInput.focus();
         showMessage(
-          'Account request ban gayi. Inbox aur spam folder check karein. Email nahi mile to neeche resend karein.',
+          'Signup request ban gayi. Inbox aur spam folder mein 6-digit code check karein.',
           false
         );
       } else {
@@ -340,7 +377,9 @@
       });
       if (error) throw error;
       showMessage(
-        'Resend request accept ho gayi. Inbox aur spam folder check karein. Email phir bhi na aaye to website owner ko Supabase SMTP/email delivery settings configure karni hongi.',
+        awaitingEmailOtp
+          ? 'OTP resend request accept ho gayi. Inbox aur spam folder check karein.'
+          : 'Resend request accept ho gayi. Inbox aur spam folder check karein. Email phir bhi na aaye to website owner ko Supabase SMTP/email delivery settings configure karni hongi.',
         false
       );
     } catch (error) {
