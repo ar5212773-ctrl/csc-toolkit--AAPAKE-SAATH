@@ -25,6 +25,18 @@
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="TW71pRgVyISlaDI-1gi3JE0YyIyo56e-bJt28-zJL_M">
   <title>CSC Toolkit — Free Online Tools for CSC VLEs</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('csc-toolkit-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme =
+        savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
+    } catch {
+      document.documentElement.dataset.theme = 'light';
+    }
+    document.querySelector('meta[name="theme-color"]').content =
+      document.documentElement.dataset.theme === 'dark' ? '#101725' : '#f5f7fb';
+  </script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -41,10 +53,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201-r5">
+  <link rel="stylesheet" href="styles.css?v=20261201-r6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js?v=20261201-r5"></script>
+  <script src="ui-preferences.js?v=20261201-r5" defer></script>
   <script src="auth.js?v=20261201-r11" defer></script>
   <script src="app.js?v=20261201-r6" defer></script>
 </head>
@@ -54,12 +67,31 @@
       <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
       <span class="brand-name">csc<span>toolkit</span><small>.in</small></span>
     </a>
-    <nav class="main-nav" aria-label="Main navigation">
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
       <a class="nav-link active" href="#tools">Tools</a>
       <a class="nav-link" href="#categories">Categories</a>
       <a class="nav-link" href="#csc-services">CSC Services</a>
       <a class="nav-link" href="#subscription">Premium</a>
       <a class="nav-link" href="#about">About</a>
+      <div class="nav-controls">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <span id="themeLabel">Dark mode</span>
+        </button>
+        <label class="language-picker">
+          <span class="sr-only">Language</span>
+          <select id="languageSelector" aria-label="Select language">
+            <option value="hi" selected>हिन्दी</option>
+            <option value="en">English</option>
+            <option value="bn">বাংলা</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="mr">मराठी</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+          </select>
+        </label>
+      </div>
     </nav>
     <div class="header-actions">
       <button class="saved-button" id="savedButton" type="button" aria-label="Show saved tools">
@@ -70,6 +102,9 @@
         <span>Free trial</span><strong id="timerCountdown">30d 00h 00m</strong>
       </div>
       <button class="account-button" id="accountButton" type="button">Login</button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="mainNav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
     </div>
   </header>
   <div class="trial-banner" id="trialBanner" role="status" aria-live="polite">
