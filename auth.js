@@ -160,7 +160,13 @@
   window.CSCToolkitAuth = {
     openLogin: openAuth,
     trackToolUsage,
-    hasActiveSubscription
+    hasActiveSubscription,
+    async isAuthenticated() {
+      if (!supabase) return false;
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      return Boolean(data.session?.user);
+    }
   };
 
   function updateAccount(session) {

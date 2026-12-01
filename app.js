@@ -406,6 +406,29 @@ async function showTool(toolId) {
     || moreTools.find(item => item.id === toolId)
     || (toolId === 'smart-ai' ? { id: 'smart-ai', name: 'Smart AI Tools', desc: 'AI-assisted CSC tools ke liye quick preview workspace.', category: 'Smart AI', emoji: '🤖', color: 'purple' } : null);
   if (!tool) return;
+  const auth = window.CSCToolkitAuth;
+  let authenticated = false;
+  try {
+    authenticated = Boolean(auth && await auth.isAuthenticated());
+  } catch (error) {
+    console.error('Could not verify the login before opening a tool.', error);
+    if (auth?.openLogin) auth.openLogin();
+    const message = document.getElementById('authMessage');
+    message.textContent = `Login status check nahi ho saka: ${error.message || 'Dobara try karein.'}`;
+    message.hidden = false;
+    message.classList.add('error');
+    return;
+  }
+  if (!authenticated) {
+    auth?.openLogin();
+    const message = document.getElementById('authMessage');
+    message.textContent = 'Tool use karne ke liye pehle login ya account create karein.';
+    message.hidden = false;
+    message.classList.remove('error');
+    return;
+  }
+  const expiredScreen = document.getElementById('trialExpiredScreen');
+  if (expiredScreen && !expiredScreen.hidden) return;
   if (window.CSCToolkitAuth) {
     window.CSCToolkitAuth.trackToolUsage(tool.id, tool.name).catch(error => {
       console.error('Tool activity could not be sent.', error);
