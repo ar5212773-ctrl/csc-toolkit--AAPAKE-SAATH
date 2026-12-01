@@ -53,13 +53,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201-r6">
+  <link rel="stylesheet" href="styles.css?v=20261201-r7">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js?v=20261201-r5"></script>
   <script src="ui-preferences.js?v=20261201-r5" defer></script>
-  <script src="auth.js?v=20261201-r11" defer></script>
-  <script src="app.js?v=20261201-r6" defer></script>
+  <script src="auth.js?v=20261201-r12" defer></script>
+  <script src="app.js?v=20261201-r7" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -145,20 +145,20 @@
       <div class="section-heading">
         <div><div class="section-kicker">YOUR WORKSPACE</div><h2>Kaam ke tools, <span>ek jagah.</span></h2></div>
         <div class="view-controls">
-          <div class="results-label" id="resultsLabel">18 tools</div>
+          <div class="results-label" id="resultsLabel">19 tools</div>
           <button class="filter-toggle" id="favoritesFilter" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg> Favorites</button>
         </div>
       </div>
       <div class="tool-layout">
         <nav class="category-row" id="categories" aria-label="Filter tools by category">
           <h3 class="category-heading">Categories</h3>
-          <button class="category-chip active" type="button" data-category="All" aria-pressed="true"><span class="category-emoji" aria-hidden="true">🧰</span><span>All Tools</span><span class="chip-count" id="toolCount">18</span></button>
+          <button class="category-chip active" type="button" data-category="All" aria-pressed="true"><span class="category-emoji" aria-hidden="true">🧰</span><span>All Tools</span><span class="chip-count" id="toolCount">19</span></button>
           <button class="category-chip" type="button" data-category="Document Tools" aria-pressed="false"><span class="category-emoji" aria-hidden="true">📑</span><span>Document Tools</span></button>
           <button class="category-chip" type="button" data-category="Converters" aria-pressed="false"><span class="category-emoji" aria-hidden="true">🔄</span><span>Converters</span></button>
           <button class="category-chip" type="button" data-category="Calculators" aria-pressed="false"><span class="category-emoji" aria-hidden="true">🧮</span><span>Calculators</span></button>
           <button class="category-chip" type="button" data-category="Utilities" aria-pressed="false"><span class="category-emoji" aria-hidden="true">🛠️</span><span>Utilities</span></button>
           <a class="category-chip category-link" href="#csc-services"><span class="category-emoji" aria-hidden="true">🔑</span><span>CSC Vle Tools</span><span class="category-link-arrow" aria-hidden="true">↗</span></a>
-          <button class="category-chip category-coming-soon" type="button" disabled aria-label="Smart AI Tools coming soon"><span class="category-emoji" aria-hidden="true">🤖</span><span>Smart Ai Tools</span><span class="coming-soon-label">Coming soon</span></button>
+          <button class="category-chip" type="button" data-category="Smart AI" aria-pressed="false"><span class="category-emoji" aria-hidden="true">🤖</span><span>Smart Ai Tools</span></button>
         </nav>
         <div class="tool-results">
           <div class="tool-grid" id="toolGrid" aria-live="polite"></div>

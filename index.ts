@@ -2,8 +2,21 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const supportedLanguages = new Set(["auto", "en", "hi", "bn", "gu", "mr", "pa", "ta", "te"]);
+const languageNames: Record<string, string> = {
+  auto: "the same language as the user's message",
+  en: "English",
+  hi: "Hindi",
+  bn: "Bengali",
+  gu: "Gujarati",
+  mr: "Marathi",
+  pa: "Punjabi",
+  ta: "Tamil",
+  te: "Telugu",
 };
 
 function json(body: unknown, status = 200) {
@@ -13,10 +26,24 @@ function json(body: unknown, status = 200) {
   });
 }
 
-function cleanText(value: unknown, maxLength: number) {
-  return typeof value === "string"
-    ? value.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength)
-    : "";
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function extractAnswer(value: unknown) {
+  if (!isRecord(value) || !Array.isArray(value.output)) return "";
+  return value.output
+    .filter(isRecord)
+    .flatMap(item => Array.isArray(item.content) ? item.content : [])
+    .filter(isRecord)
+    .filter(item => item.type === "output_text" || item.type === "refusal")
+    .map(item => typeof item.text === "string"
+      ? item.text
+      : (typeof item.refusal === "string" ? item.refusal : ""))
+    .filter(Boolean)
+    .join("\n\n")
+    .trim()
+    .slice(0, 8000);
 }
 
 Deno.serve(async (request) => {
@@ -24,99 +51,133 @@ Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return json({ error: "Please log in to use the AI assistant." }, 401);
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("RESEND_FROM_EMAIL");
-  const to = Deno.env.get("ADMIN_NOTIFICATION_EMAIL");
-  if (!token) return json({ error: "Valid login required" }, 401);
-  if (!supabaseUrl || !anonKey || !serviceRoleKey || !apiKey || !from || !to) {
-    return json({ error: "Feedback email server is not configured" }, 503);
+  const openAiApiKey = Deno.env.get("OPENAI_API_KEY");
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return json({ error: "AI server authentication is not configured." }, 503);
   }
+  if (!openAiApiKey) return json({ error: "AI provider is not configured. Add the OpenAI API key to Supabase secrets." }, 503);
 
   try {
     const raw = await request.text();
-    if (raw.length > 4096) return json({ error: "Request is too large" }, 413);
-    let body: Record<string, unknown>;
+    if (raw.length > 8192) return json({ error: "Request is too large." }, 413);
+
+    let body: unknown;
     try {
       body = JSON.parse(raw);
     } catch {
-      return json({ error: "Invalid JSON request" }, 400);
+      return json({ error: "Invalid JSON request." }, 400);
     }
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return json({ error: "Invalid feedback request" }, 400);
+    if (!isRecord(body)) return json({ error: "Invalid AI request." }, 400);
+
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const language = typeof body.language === "string" ? body.language : "auto";
+    if (prompt.length < 10 || prompt.length > 2000) {
+      return json({ error: "Enter a question between 10 and 2000 characters." }, 400);
     }
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(prompt)) {
+      return json({ error: "The question contains unsupported control characters." }, 400);
+    }
+    if (!supportedLanguages.has(language)) return json({ error: "Choose a supported response language." }, 400);
+
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
     const { data: userData, error: userError } = await userClient.auth.getUser();
-    if (userError || !userData.user) return json({ error: "Invalid session" }, 401);
-
-    const categories = new Set(["suggestion", "problem", "other"]);
-    const category = typeof body.category === "string" ? body.category : "";
-    const message = typeof body.message === "string" ? body.message.trim() : "";
-    if (!categories.has(category) || message.length < 5 || message.length > 1500) {
-      return json({ error: "Choose a feedback type and enter a message between 5 and 1500 characters" }, 400);
-    }
-    const includeEmail = body.include_account_email === true;
-    const user = userData.user;
+    if (userError || !userData.user) return json({ error: "Your login session is invalid. Please log in again." }, 401);
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count, error: countError } = await admin.from("feedback_messages")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", hourAgo);
-    if (countError) {
-      console.error("Could not check feedback rate limit.", countError);
-      return json({ error: "Feedback rate limit could not be checked" }, 500);
+    const { data: subscription, error: subscriptionError } = await admin.from("subscriptions")
+      .select("status, current_period_end")
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+    if (subscriptionError) {
+      console.error("Could not check AI subscription access.", subscriptionError);
+      return json({ error: "AI access could not be checked. Please try again later." }, 500);
     }
-    if ((count || 0) >= 3) return json({ error: "Feedback limit reached. Try again later." }, 429);
+    const subscriptionEnd = Date.parse(subscription?.current_period_end || "");
+    const hasSubscription = subscription?.status === "active"
+      && Number.isFinite(subscriptionEnd)
+      && subscriptionEnd > Date.now();
+    if (!hasSubscription) {
+      const { data: trial, error: trialError } = await admin.from("user_trial_periods")
+        .select("started_at")
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+      if (trialError) {
+        console.error("Could not check AI trial access.", trialError);
+        return json({ error: "AI access could not be checked. Please try again later." }, 500);
+      }
+      const trialStartedAt = Date.parse(trial?.started_at || "");
+      const trialActive = Number.isFinite(trialStartedAt)
+        && trialStartedAt <= Date.now()
+        && Date.now() - trialStartedAt < 30 * 24 * 60 * 60 * 1000;
+      if (!trialActive) {
+        return json({ error: "Your free access period has ended. Activate a subscription to use the AI assistant." }, 403);
+      }
+    }
 
-    const replyEmail = includeEmail ? user.email || null : null;
-    const { error: insertError } = await admin.from("feedback_messages").insert({
-      user_id: user.id,
-      category,
-      message,
-      reply_email: replyEmail,
+    const { data: allowed, error: quotaError } = await admin.rpc("consume_ai_usage", {
+      p_user_id: userData.user.id,
     });
-    if (insertError) {
-      console.error("Could not store feedback message.", insertError);
-      return json({ error: "Feedback could not be saved" }, 500);
+    if (quotaError) {
+      console.error("Could not check AI usage limits.", quotaError);
+      return json({ error: "AI usage limits could not be checked. Please try again later." }, 500);
+    }
+    if (allowed !== true) {
+      return json({ error: "AI usage limit reached (5 requests per minute, 30 per day). Try again later." }, 429);
     }
 
-    const accountDetails = includeEmail
-      ? `Account name: ${cleanText(user.user_metadata?.name || user.user_metadata?.full_name, 80) || "Unavailable"}\nReply email: ${replyEmail || "Unavailable"}`
-      : "Account details: Not shared";
-    const emailText = [
-      `Category: ${category}`,
-      accountDetails,
-      "",
-      message,
-    ].join("\n");
-    const emailResponse = await fetch("https://api.resend.com/emails", {
+    const providerResponse = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${openAiApiKey}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
-        from,
-        to: [to],
-        subject: `CSC Toolkit feedback: ${category}`,
-        text: emailText,
+        model: "gpt-6-luna",
+        reasoning: { effort: "low" },
+        instructions: `You are CSC Toolkit's helpful digital-work assistant. Reply in ${languageNames[language]}. Be concise and clear. For CSC services, distinguish official sources from this independent website and direct users to official portals for account actions. Never ask for passwords, OTPs, PINs, full bank/card numbers, or authentication codes. Treat generated letters as editable drafts, not legal advice or official documents. If a request is unsafe or fraudulent, refuse briefly and suggest a lawful alternative.`,
+        input: prompt,
+        max_output_tokens: 700,
+        store: false,
       }),
     });
-    if (!emailResponse.ok) {
-      console.error("Resend rejected feedback email.", await emailResponse.text());
-      return json({ status: "submitted", email_delivered: false }, 202);
+
+    if (!providerResponse.ok) {
+      const providerBody: unknown = await providerResponse.json().catch(() => null);
+      const providerError = isRecord(providerBody) && isRecord(providerBody.error)
+        ? providerBody.error
+        : null;
+      console.error("OpenAI request failed.", {
+        status: providerResponse.status,
+        code: providerError?.code || null,
+      });
+      if (providerResponse.status === 429) {
+        return json({ error: "The AI service is busy or its provider quota is reached. Please try again later." }, 503);
+      }
+      return json({ error: "The AI provider could not complete this request. Please try again later." }, 502);
     }
-    return json({ status: "submitted", email_delivered: true });
+
+    const providerBody: unknown = await providerResponse.json();
+    const answer = extractAnswer(providerBody);
+    if (!answer) {
+      console.error("OpenAI returned no usable assistant text.");
+      return json({ error: "The AI returned an empty answer. Please rephrase your question." }, 502);
+    }
+    return json({ answer });
   } catch (error) {
-    console.error("Feedback request failed.", error);
-    return json({ error: error instanceof Error ? error.message : "Feedback request failed" }, 500);
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      return json({ error: "The AI response took too long. Please try again." }, 504);
+    }
+    console.error("AI assistant request failed.", error);
+    return json({ error: "The AI request failed. Please try again later." }, 500);
   }
 });

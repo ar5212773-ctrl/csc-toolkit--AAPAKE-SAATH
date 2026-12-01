@@ -106,6 +106,7 @@ function loadQrCodeLibrary() {
 }
 
 const tools = [
+  { id: 'smart-ai', name: 'CSC AI Assistant', desc: '8 bhashaon mein sawal poochhein, samjhein aur drafts banayein.', category: 'Smart AI', icon: icons.text, color: 'purple', popular: true },
   { id: 'emi', name: 'EMI Calculator', desc: 'Loan ki monthly EMI aur total interest aasani se jaanein.', category: 'Finance', icon: icons.emi, color: 'purple', popular: true },
   { id: 'gst', name: 'GST Calculator', desc: 'Kisi bhi amount par GST jodein ya GST alag karein.', category: 'Finance', icon: icons.gst, color: 'green', popular: true },
   { id: 'age', name: 'Age Calculator', desc: 'Date of birth se exact umar saal, mahine aur din mein.', category: 'Everyday', icon: icons.age, color: 'blue', popular: true },
@@ -143,14 +144,14 @@ const moreTools = [
   { id: 'epson-pvc-print', name: 'EPSON PVC Card Print', desc: 'PVC card ke print layout ke liye quick text setup banayein.', category: 'Print tools', emoji: '🖨️', color: 'green', available: true },
   { id: 'smart-csc-scanner', name: 'Smart CSC Scanner', desc: 'Document scan checklist aur page details ka preview banayein.', category: 'Document tools', emoji: '📠', color: 'purple', available: true },
   { id: 'joint-passport-photo', name: 'Joint Passport Photo', desc: 'Multiple passport photos ke sheet details ka preview banayein.', category: 'Photo tools', emoji: '📷', color: 'pink', available: true },
-  { id: 'ai-joint-photo', name: 'AI Joint Passport Photo', desc: 'Joint photo layout ke liye title aur details preview banayein.', category: 'Photo tools', emoji: '👥', color: 'blue', available: true },
-  { id: 'ai-family-photo', name: 'AI Family Photo Maker', desc: 'Family photo sheet title aur member details ka preview banayein.', category: 'Photo tools', emoji: '👨‍👩‍👧', color: 'orange', available: true }
+  { id: 'ai-joint-photo', name: 'Joint Passport Photo Layout', desc: 'Joint photo layout ke liye title aur details preview banayein; yeh AI image generation nahi hai.', category: 'Photo tools', emoji: '👥', color: 'blue', available: true },
+  { id: 'ai-family-photo', name: 'Family Photo Layout', desc: 'Family photo sheet ka title aur member details preview banayein; yeh AI image generation nahi hai.', category: 'Photo tools', emoji: '👨‍👩‍👧', color: 'orange', available: true }
 ];
 
 const documentToolIds = new Set(['aadhaar-print', 'aadhaar-pdf', 'pdf-to-jpg', 'image-to-pdf', 'pdf-merge', 'pdf-split']);
 const calculatorToolIds = new Set(['emi', 'gst', 'age', 'calc', 'date']);
 const utilityToolIds = new Set(tools
-  .filter(tool => !documentToolIds.has(tool.id) && !calculatorToolIds.has(tool.id))
+  .filter(tool => !documentToolIds.has(tool.id) && !calculatorToolIds.has(tool.id) && tool.category !== 'Smart AI')
   .map(tool => tool.id));
 
 const serviceIcons = {
@@ -261,7 +262,8 @@ function renderTools() {
       || (state.category === 'Document Tools' && documentToolIds.has(tool.id))
       || (state.category === 'Converters' && tool.converter)
       || (state.category === 'Calculators' && calculatorToolIds.has(tool.id))
-      || (state.category === 'Utilities' && utilityToolIds.has(tool.id));
+      || (state.category === 'Utilities' && utilityToolIds.has(tool.id))
+      || (state.category === 'Smart AI' && tool.category === 'Smart AI');
     const matchesQuery = !query || `${tool.name} ${tool.desc} ${tool.category}`.toLocaleLowerCase().includes(query);
     const matchesFavorites = !state.favoritesOnly || state.favorites.includes(tool.id);
     return matchesCategory && matchesQuery && matchesFavorites;
@@ -402,9 +404,7 @@ async function generateWhatsAppQr(form) {
 }
 
 async function showTool(toolId) {
-  const tool = tools.find(item => item.id === toolId)
-    || moreTools.find(item => item.id === toolId)
-    || (toolId === 'smart-ai' ? { id: 'smart-ai', name: 'Smart AI Tools', desc: 'AI-assisted CSC tools ke liye quick preview workspace.', category: 'Smart AI', emoji: '🤖', color: 'purple' } : null);
+  const tool = tools.find(item => item.id === toolId) || moreTools.find(item => item.id === toolId);
   if (!tool) return;
   const auth = window.CSCToolkitAuth;
   let authenticated = false;
@@ -522,12 +522,21 @@ function getMoreToolForm(id) {
 function getToolForm(id) {
   const moreToolForm = getMoreToolForm(id);
   if (moreToolForm) return moreToolForm;
+  if (id === 'smart-ai') return `<form class="tool-form" data-action="ai-assistant">
+    <p class="privacy-note">Aapka sawal OpenAI ko Supabase ke zariye bheja jayega; CSC Toolkit sawal save nahi karta. Password, OTP, PIN ya bank/card details na bhejein. AI ke jawab ko verify karein.</p>
+    <div class="field"><label for="aiPrompt">Aap kya poochna chahte hain?</label><textarea id="aiPrompt" name="prompt" rows="5" minlength="10" maxlength="2000" placeholder="Jaise: Hindi mein ek formal leave application ka draft banao." required></textarea></div>
+    <div class="field"><label for="aiLanguage">Jawab ki bhasha</label><select id="aiLanguage" name="language">
+      <option value="auto" selected>Sawal ki bhasha</option><option value="hi">Hindi</option><option value="en">English</option>
+      <option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="mr">मराठी</option>
+      <option value="pa">ਪੰਜਾਬੀ</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
+    </select></div>
+    <button class="primary-action" type="submit">AI se poochhein</button></form>`;
   const upcomingToolIds = new Set([
     'invitation-maker', 'poster-maker', 'mini-documents-album',
     'visiting-card-design', 'id-card-album-cover', 'epson-pvc-print',
     'smart-csc-scanner', 'joint-passport-photo', 'ai-joint-photo', 'ai-family-photo'
   ]);
-  if (upcomingToolIds.has(id) || id === 'smart-ai') {
+  if (upcomingToolIds.has(id)) {
     const tool = moreTools.find(item => item.id === id);
     const heading = tool ? tool.name : 'Smart AI Tools';
     return `<form class="tool-form" data-action="upcoming-preview">
@@ -862,6 +871,52 @@ function runAsyncTool(form, operation) {
       button.textContent = label;
     }
   });
+}
+
+async function requestAiAssistant(form) {
+  const formData = new FormData(form);
+  const prompt = String(formData.get('prompt') || '').trim();
+  const language = String(formData.get('language') || 'auto');
+  if (prompt.length < 10 || prompt.length > 2000) {
+    throw new Error('Apna sawal 10 se 2000 characters ke beech likhein.');
+  }
+
+  const auth = window.CSCToolkitAuth;
+  const config = window.CSC_TOOLKIT_CONFIG || {};
+  if (!auth || typeof auth.getAccessToken !== 'function' || !config.supabaseUrl) {
+    throw new Error('AI service abhi configure nahi hai. Site owner ko Supabase function deploy karna hoga.');
+  }
+  const token = await auth.getAccessToken();
+  const endpoint = `${config.supabaseUrl.replace(/\/+$/, '')}/functions/v1/ai-assistant`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ prompt, language })
+  });
+  const responseText = await response.text();
+  let result;
+  try {
+    result = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    throw new Error(`AI service returned an invalid response (${response.status}).`);
+  }
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    throw new Error(`AI service returned an invalid response (${response.status}).`);
+  }
+  if (!response.ok) {
+    throw new Error(typeof result.error === 'string' ? result.error : `AI request failed (${response.status}).`);
+  }
+  if (typeof result.answer !== 'string' || !result.answer.trim()) {
+    throw new Error('AI service did not return an answer. Please try again.');
+  }
+  setDocumentResult('CSC AI Assistant response', result.answer.trim());
+  const note = document.createElement('p');
+  note.className = 'result-note';
+  note.textContent = 'AI can make mistakes. Check important or official information before using it.';
+  modalResult.append(note);
 }
 
 function photoDimensions(preset) {
@@ -1526,6 +1581,8 @@ function handleToolSubmit(event) {
       const read = key => String(data.get(key) || '').trim();
       const text = `BIODATA\n\nName: ${read('name')}${read('birth') ? `\nDate of birth: ${read('birth')}` : ''}${read('education') ? `\nEducation: ${read('education')}` : ''}${read('occupation') ? `\nOccupation / skills: ${read('occupation')}` : ''}${read('about') ? `\n\nAbout / family details:\n${read('about')}` : ''}\n\nContact: ${read('contact')}\n\nPlease review all details before sharing this biodata.`;
       setDocumentResult('Biodata draft', text);
+    } else if (action === 'ai-assistant') {
+      runAsyncTool(form, () => requestAiAssistant(form));
       } else if (action === 'upcoming-preview') {
         const title = String(data.get('title') || '').trim();
         const details = String(data.get('details') || '').trim();

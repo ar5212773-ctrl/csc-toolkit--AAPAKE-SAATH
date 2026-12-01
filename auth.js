@@ -173,6 +173,7 @@
     openLogin: openAuth,
     trackToolUsage,
     hasActiveSubscription,
+    getAccessToken,
     async isAuthenticated() {
       if (!supabase) return false;
       const { data, error } = await supabase.auth.getSession();
