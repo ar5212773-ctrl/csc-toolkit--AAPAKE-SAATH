@@ -44,9 +44,6 @@
 
   function authErrorMessage(error) {
     const details = error instanceof Error ? error.message : '';
-    if (details.toLowerCase().includes('already used its one allowed login')) {
-      return 'Is email ka one-time login pehle hi use ho chuka hai. Access reset ke liye website owner se sampark karein.';
-    }
     if (details.includes('Invalid login credentials')) return 'Email ya password sahi nahi hai.';
     return details || 'Account request complete nahi ho saki. Dobara try karein.';
   }
@@ -59,8 +56,8 @@
     authPasswordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
     authTitle.textContent = isSignup ? 'Create your account' : 'Welcome back';
     authDescription.textContent = isSignup
-      ? 'Account banane ke baad is email ka ek hi login allowed hoga. Logout ya session expire hone par dobara login nahi ho payega.'
-      : 'Is email ka ek hi login allowed hai. Logout ya session expire hone ke baad dobara login nahi ho payega.';
+      ? 'Account banane ke baad email confirm karke login karein.'
+      : 'Apne account me login karein, ya naya account banayein.';
     authSubmitButton.textContent = isSignup ? 'Create account' : 'Login';
     authLoginTab.classList.toggle('active', !isSignup);
     authSignupTab.classList.toggle('active', isSignup);
@@ -226,7 +223,7 @@
 
   accountButton.addEventListener('click', () => {
     if (currentUser) {
-      if (!window.confirm('Logout ke baad is email se dobara login nahi ho payega. Kya aap phir bhi logout karna chahte hain?')) return;
+      if (!window.confirm('Kya aap CSC Toolkit se logout karna chahte hain?')) return;
       if (supabase) supabase.auth.signOut().then(() => closeAuth());
       return;
     }
