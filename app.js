@@ -1844,8 +1844,10 @@ function pollActivityFeed() {
     console.error('Live activity feed is unavailable.', error);
   });
 }
-pollActivityFeed();
-window.setInterval(pollActivityFeed, 20000);
+if (window.CSC_TOOLKIT_CONFIG?.siteActivityEnabled === true) {
+  pollActivityFeed();
+  window.setInterval(pollActivityFeed, 20000);
+}
 
 renderTools();
 renderServices();

@@ -41,63 +41,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201-r4">
-  <script>
-    (function () {
-      let lastAlertAt = 0;
-
-      function inspectAlert() {
-        const now = Date.now();
-        if (now - lastAlertAt < 1500) return;
-        lastAlertAt = now;
-        window.alert('Developer tools aur source inspection allowed nahi hai.');
-      }
-
-      document.addEventListener('contextmenu', function (event) {
-        event.preventDefault();
-        inspectAlert();
-      });
-
-      document.addEventListener('keydown', function (event) {
-        const key = event.key.toLowerCase();
-        const devToolsShortcut =
-          event.key === 'F12'
-          || (event.ctrlKey && event.shiftKey && ['i', 'j', 'c', 'k'].includes(key))
-          || (event.ctrlKey && ['u', 's', 'p'].includes(key))
-          || (event.metaKey && event.altKey && ['i', 'j', 'c', 'k'].includes(key));
-
-        if (devToolsShortcut) {
-          event.preventDefault();
-          event.stopPropagation();
-          inspectAlert();
-        }
-      }, true);
-
-      document.addEventListener('copy', function (event) {
-        if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
-        event.preventDefault();
-      });
-
-      document.addEventListener('cut', function (event) {
-        if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
-        event.preventDefault();
-      });
-
-      document.addEventListener('dragstart', function (event) {
-        event.preventDefault();
-      });
-
-      document.addEventListener('selectstart', function (event) {
-        if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
-        event.preventDefault();
-      });
-    }());
-  </script>
+  <link rel="stylesheet" href="styles.css?v=20261201-r5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="config.js?v=20261130-r4"></script>
-  <script src="auth.js?v=20261201-r10" defer></script>
-  <script src="app.js?v=20261201-r5" defer></script>
+  <script src="config.js?v=20261201-r5"></script>
+  <script src="auth.js?v=20261201-r11" defer></script>
+  <script src="app.js?v=20261201-r6" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -152,7 +101,7 @@
           <div class="art-title">Everything you need.<br><b>One simple place.</b></div>
           <div class="card-footer"><span>Simple tools for everyday work</span><span class="footer-arrow">↗</span></div>
         </div>
-        <div class="float-badge badge-one"><span>✦</span> 100% Free</div>
+        <div class="float-badge badge-one"><span>✦</span> 30 Days Free</div>
         <div class="float-badge badge-two"><span class="badge-check">✓</span> Made for everyone</div>
       </div>
     </section>
@@ -248,6 +197,33 @@
       <div class="more-tools-grid" id="moreToolsGrid" aria-label="More CSC Toolkit tools"></div>
       <p class="more-tools-note"><strong>Please note:</strong> Affidavit and agreement outputs are editable drafts, not legal advice or notarized documents. Bank statement tool creates a request letter only; authentic statements must come from your bank. CSC bills are self-prepared receipts, not official CSC or government invoices.</p>
     </section>
+
+    <section class="faq-section" id="faq" aria-labelledby="faqTitle">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">QUICK HELP</div>
+          <h2 id="faqTitle">Shuru karne se pehle, <span>kuch zaroori baatein.</span></h2>
+        </div>
+      </div>
+      <div class="faq-grid">
+        <details class="faq-item">
+          <summary>CSC Toolkit kya official CSC website hai?</summary>
+          <p>Nahi. CSC Toolkit ek independent tools website hai. CSC ID, password ya OTP yahan kabhi na daalein; VLE services ke liye official Digital Seva portal hi use karein.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Tools use karne ke liye account kyun chahiye?</summary>
+          <p>Tool kholne se pehle login zaroori hai. Aapka 30-day free timer account ke pehle login par shuru hota hai aur usi account ke saath rehta hai.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Kya meri PDF ya photo website par upload hoti hai?</summary>
+          <p>Is website ke photo aur PDF converters file ko aapke browser mein process karte hain; files CSC Toolkit server par upload nahi hoti. Documents handle karte waqt apne device aur browser ko secure rakhein.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Email confirmation na aaye to kya karein?</summary>
+          <p>Inbox ke saath spam/junk folder check karein aur signup form ka resend option use karein. Email phir bhi na aaye to account ki email delivery setting website owner ko check karni hogi.</p>
+        </details>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -308,28 +284,28 @@
           <a class="secondary-action plan-button" href="#tools">Explore tools</a>
         </article>
         <article class="price-card featured">
-          <span class="popular-plan">Most popular</span>
           <span class="plan-name">Monthly subscription</span>
           <h3>₹99 <small>/ month</small></h3>
           <p>Heavy daily use ke liye. ₹99 har mahine auto-renew hoga.</p>
-          <ul><li>Premium tools</li><li>Higher limits</li><li>Priority support</li></ul>
+          <ul><li>All available tools after free trial</li><li>Monthly auto-renewal</li><li>Cancel through Razorpay</li></ul>
           <button class="primary-action plan-button" type="button" data-plan="monthly">Get Premium</button>
         </article>
         <article class="price-card">
           <span class="plan-name">Yearly subscription</span>
           <h3>₹3,999 <small>/ year</small></h3>
           <p>₹3,999 har saal auto-renew hoga.</p>
-          <ul><li>Everything in Monthly</li><li>One year of access</li><li>Priority support</li></ul>
+          <ul><li>All available tools after free trial</li><li>Yearly auto-renewal</li><li>Cancel through Razorpay</li></ul>
           <button class="secondary-action plan-button" type="button" data-plan="yearly">Choose Yearly</button>
         </article>
       </div>
       <p class="subscription-status" id="subscriptionStatus" role="status" aria-live="polite" hidden></p>
+      <p class="subscription-renewal-note" id="paymentSetupNote" hidden>Premium checkout abhi active nahi hai. Payment setup complete hone tak aap is page se subscription purchase nahi kar sakte.</p>
       <p class="subscription-renewal-note">Dono plans 100 billing cycles tak auto-renew hote hain. Renewal se pehle Razorpay par cancellation ki ja sakti hai.</p>
     </section>
     <div class="footer-bottom">
       <a class="footer-brand" href="#">csc<span>toolkit</span><small>.in</small></a>
       <nav class="footer-nav" aria-label="Footer navigation">
-        <a href="#tools">Tools</a><a href="#csc-services">CSC Services</a><a href="#converter">Converter</a><a href="#feedback">Feedback</a><a href="#subscription">Subscription</a>
+        <a href="#tools">Tools</a><a href="#csc-services">CSC Services</a><a href="#converter">Converter</a><a href="#faq">Help</a><a href="#feedback">Feedback</a><a href="#subscription">Subscription</a>
       </nav>
       <span>Made with care for everyday work <b>♥</b></span>
       <span>© <span id="copyrightYear"></span> CSC Toolkit</span>

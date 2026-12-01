@@ -86,6 +86,16 @@
     element.classList.toggle('error', isError);
   }
 
+  if (config.siteActivityEnabled !== true) {
+    activityPublicOptIn.disabled = true;
+    saveActivityConsentButton.disabled = true;
+    setStatus(activityStatus, 'Public activity sharing abhi unavailable hai; service setup ke baad ise enable kiya jayega.', true);
+  }
+  if (config.feedbackEnabled !== true) {
+    feedbackSubmit.disabled = true;
+    setStatus(feedbackStatus, 'Feedback service abhi unavailable hai. Kripya baad mein dobara try karein.', true);
+  }
+
   function setSubscriptionStatus(text, isError = false) {
     setStatus(subscriptionStatus, text, isError);
     if (!trialExpiredScreen.hidden) setStatus(trialExpiredStatus, text, isError);
@@ -149,7 +159,7 @@
   }
 
   async function trackToolUsage(toolId, toolName) {
-    if (!currentUser || !activityConsent.public_display) return;
+    if (config.siteActivityEnabled !== true || !currentUser || !activityConsent.public_display) return;
     const token = await getAccessToken();
     const response = await fetch(`${config.supabaseUrl}/functions/v1/site-activity`, {
       method: 'POST',
@@ -369,6 +379,10 @@
   }
 
   saveActivityConsentButton.addEventListener('click', async () => {
+    if (config.siteActivityEnabled !== true) {
+      setStatus(activityStatus, 'Public activity sharing service abhi unavailable hai.', true);
+      return;
+    }
     if (!currentUser || !supabase) {
       setStatus(activityStatus, 'Sharing settings save karne ke liye pehle login karein.', true);
       openAuth();
@@ -408,6 +422,10 @@
 
   feedbackForm.addEventListener('submit', async event => {
     event.preventDefault();
+    if (config.feedbackEnabled !== true) {
+      setStatus(feedbackStatus, 'Feedback service abhi unavailable hai. Kripya baad mein dobara try karein.', true);
+      return;
+    }
     if (!currentUser || !supabase) {
       setStatus(feedbackStatus, 'Feedback bhejne ke liye pehle login karein.', true);
       openAuth();
@@ -436,7 +454,12 @@
         })
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(result?.error || await responseError(response));
+      if (!response.ok) {
+        const errorMessage = response.status === 404
+          ? 'Feedback server deploy nahi hua hai. Website owner ko site-feedback Edge Function deploy karna hoga.'
+          : result?.error || await responseError(response);
+        throw new Error(errorMessage);
+      }
       feedbackForm.reset();
       setStatus(
         feedbackStatus,
@@ -528,5 +551,8 @@
       }
     });
   });
+  if (!config.razorpayKeyId || !config.subscriptionCreateUrl || !config.subscriptionVerifyUrl) {
+    document.getElementById('paymentSetupNote').hidden = false;
+  }
 
 })();
