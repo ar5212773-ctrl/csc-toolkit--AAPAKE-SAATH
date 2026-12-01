@@ -1979,12 +1979,13 @@ function initializeFreeAccessPeriod() {
     const daysLeft = Math.floor(remaining / (24 * 60 * 60 * 1000));
     const hoursLeft = Math.floor((remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
     const minutesLeft = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
-    timerCountdown.textContent = `${daysLeft}d ${String(hoursLeft).padStart(2, '0')}h ${String(minutesLeft).padStart(2, '0')}m`;
+    const secondsLeft = Math.floor((remaining % (60 * 1000)) / 1000);
+    timerCountdown.textContent = `${daysLeft}d ${String(hoursLeft).padStart(2, '0')}:${String(minutesLeft).padStart(2, '0')}:${String(secondsLeft).padStart(2, '0')}`;
     bannerTitle.textContent = `30 din free tools — ${daysLeft} din baaki`;
     bannerDescription.textContent = 'Aapke pehle login se 30 din ka free access.';
   }
 
-  window.setInterval(updateFreeAccess, 60000);
+  window.setInterval(updateFreeAccess, 1000);
   window.addEventListener('focus', updateFreeAccess);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateFreeAccess();

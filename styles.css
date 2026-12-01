@@ -46,7 +46,7 @@ a { color: inherit; text-decoration: none; }
 .saved-button svg, .filter-toggle svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .saved-count { min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; color: var(--purple); background: #f0edff; border-radius: 6px; font-size: 10px; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
-.header-timer { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #ddd7ff; border-radius: 9px; background: #f7f5ff; color: #5747b4; font-size: 10px; white-space: nowrap; }
+.header-timer { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #efb8bc; border-radius: 9px; background: #ffe6e8; color: #a51f2b; font-size: 10px; white-space: nowrap; }
 .header-timer[hidden] { display: none; }
 .header-timer strong { font-size: 11px; font-variant-numeric: tabular-nums; }
 .account-button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--purple); color: #fff; font-size: 11px; font-weight: 800; }
@@ -403,6 +403,6 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 2px; color: #a1a9b7; font
 }
 @media (max-width: 400px) {
   .saved-button > span:not(.saved-count), .account-button.logged-in .account-name { display: none; }
-  .header-timer strong { font-size: 9px; }
+  .header-timer { gap: 3px; padding: 4px; }.header-timer strong { font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important; } }
