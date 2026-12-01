@@ -42,6 +42,15 @@
     message.classList.toggle('error', isError);
   }
 
+  function authErrorMessage(error) {
+    const details = error instanceof Error ? error.message : '';
+    if (details.toLowerCase().includes('already used its one allowed login')) {
+      return 'Is email ka one-time login pehle hi use ho chuka hai. Access reset ke liye website owner se sampark karein.';
+    }
+    if (details.includes('Invalid login credentials')) return 'Email ya password sahi nahi hai.';
+    return details || 'Account request complete nahi ho saki. Dobara try karein.';
+  }
+
   function setAuthMode(mode) {
     authMode = mode;
     const isSignup = mode === 'signup';
@@ -50,8 +59,8 @@
     authPasswordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
     authTitle.textContent = isSignup ? 'Create your account' : 'Welcome back';
     authDescription.textContent = isSignup
-      ? 'Email aur password se apna CSC Toolkit account banayein.'
-      : 'Apne account me login karein, ya naya account banayein.';
+      ? 'Account banane ke baad is email ka ek hi login allowed hoga. Logout ya session expire hone par dobara login nahi ho payega.'
+      : 'Is email ka ek hi login allowed hai. Logout ya session expire hone ke baad dobara login nahi ho payega.';
     authSubmitButton.textContent = isSignup ? 'Create account' : 'Login';
     authLoginTab.classList.toggle('active', !isSignup);
     authSignupTab.classList.toggle('active', isSignup);
@@ -163,7 +172,12 @@
       const metadata = currentUser.user_metadata || {};
       const label = metadata.name || metadata.full_name || currentUser.email || currentUser.phone || 'Account';
       const initials = label.slice(0, 1).toLocaleUpperCase();
-      const avatarUrl = metadata.avatar_url || metadata.picture;
+      const googleIdentity = currentUser.identities?.find(identity => identity.provider === 'google');
+      const identityMetadata = googleIdentity?.identity_data || {};
+      const avatarUrl = metadata.avatar_url
+        || metadata.picture
+        || identityMetadata.avatar_url
+        || identityMetadata.picture;
       const avatar = document.createElement('span');
       avatar.className = 'account-avatar';
       if (avatarUrl) {
@@ -212,7 +226,7 @@
 
   accountButton.addEventListener('click', () => {
     if (currentUser) {
-      if (!window.confirm('CSC Toolkit se logout karein?')) return;
+      if (!window.confirm('Logout ke baad is email se dobara login nahi ho payega. Kya aap phir bhi logout karna chahte hain?')) return;
       if (supabase) supabase.auth.signOut().then(() => closeAuth());
       return;
     }
@@ -257,13 +271,7 @@
       }
     } catch (error) {
       console.error('Email authentication failed.', error);
-      const details = error instanceof Error ? error.message : '';
-      showMessage(
-        details.includes('Invalid login credentials')
-          ? 'Email ya password sahi nahi hai.'
-          : details || 'Account request complete nahi ho saki. Dobara try karein.',
-        true
-      );
+      showMessage(authErrorMessage(error), true);
     } finally {
       authSubmitButton.disabled = false;
     }
@@ -284,16 +292,17 @@
       if (error) throw error;
     } catch (error) {
       console.error('Google sign-in request failed.', error);
-      const details = error instanceof Error ? error.message : '';
-      showMessage(
-        details
-          ? `Google login nahi ho paya: ${details}`
-          : 'Google login nahi ho paya. Supabase me Google provider aur redirect URL check karein.',
-        true
-      );
+      showMessage(`Google login nahi ho paya: ${authErrorMessage(error)}`, true);
       googleAuthButton.disabled = false;
     }
   });
+
+  const redirectErrorParams = new URLSearchParams(window.location.search || window.location.hash.slice(1));
+  const redirectError = redirectErrorParams.get('error_description');
+  if (redirectError) {
+    openAuth();
+    showMessage(authErrorMessage(new Error(redirectError)), true);
+  }
 
   saveActivityConsentButton.addEventListener('click', async () => {
     if (!currentUser || !supabase) {
