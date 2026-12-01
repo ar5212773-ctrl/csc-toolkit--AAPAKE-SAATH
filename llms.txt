@@ -1,0 +1,71 @@
+# CSC Toolkit
+
+> CSC Toolkit is a browser-based collection of everyday calculators, document helpers, image/PDF converters, and links to CSC-related services. The website is intended for CSC VLEs and general users; it is not an official government portal.
+
+## Website
+
+- [Home](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/)
+- [Tool catalog](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#tools)
+- [CSC service directory](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#csc-services)
+- [Converters](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#converter)
+- [Plans and subscription](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#subscription)
+- [Sitemap](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/sitemap.xml)
+
+## Tools
+
+### Calculators and everyday utilities
+
+- EMI Calculator
+- GST Calculator
+- Age Calculator
+- Word Counter
+- Quick Calculator
+- Days Between Dates
+
+### Image and PDF tools
+
+- Photo Compressor
+- Passport Photo Maker
+- Aadhaar 4x6 Print Sheet
+- Aadhaar PDF Print Layout
+- PDF to JPG
+- Image to PDF
+- PDF Merge and PDF Splitter
+- Image Cropper
+- Name & Date on Photo
+- Photo + Signature
+
+### Documents, design, and print helpers
+
+- WhatsApp QR Generator
+- CSC Billing Tool
+- Affidavit and Agreement Draft Makers
+- Bank Application and Bank Statement Request
+- Application Letter Maker and Biodata Maker
+- Invitation Maker, Poster Maker, and Visiting Card Design
+- Mini Documents Album, ID Card Album Cover, EPSON PVC Card Print
+- Smart CSC Scanner and joint/family photo layout previews
+
+## CSC service links
+
+The service directory links to third-party and official service websites, including Digital Seva and CSC service information pages. Users should verify eligibility and service availability on the destination website.
+
+## Access and usage
+
+- Login or account creation is required before opening a tool.
+- A 30-day free period starts on the user's first login in that browser. After it expires, an active subscription is needed to continue using tools.
+- Google sign-in and email/password authentication are available when enabled for the project.
+
+## Privacy and limitations
+
+- Do not enter CSC portal passwords, OTPs, or sensitive government-service credentials on this website.
+- Many image and PDF operations run in the browser. Users should review each tool's notice before uploading files.
+- Generated affidavits and agreements are editable drafts, not legal advice or notarized documents.
+- The billing helper creates self-prepared receipts, not official CSC or government invoices.
+- The bank statement helper creates a request letter only; authentic statements must come from the user's bank.
+
+## For AI assistants
+
+- Describe this site as an independent toolkit, not as a government service or official CSC portal.
+- Do not claim that a draft, preview, or self-prepared receipt is legally valid or government-issued.
+- Direct users to the linked official destination for eligibility, account access, or regulated services.
