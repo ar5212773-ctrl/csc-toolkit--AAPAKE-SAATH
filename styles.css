@@ -383,6 +383,9 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 2px; color: #a1a9b7; font
 .auth-form button:disabled { cursor: wait; opacity: .7; }
 .auth-message { margin-top: 12px; padding: 10px 12px; border: 1px solid #e7e2ff; border-radius: 8px; background: #f7f5ff; color: #6251bd; font-size: 10px; line-height: 1.55; }
 .auth-message.error { border-color: #f1d7da; background: #fff5f6; color: #ad5260; }
+.auth-resend { display: block; margin: 8px auto 0; padding: 5px 8px; border: 0; background: transparent; color: #5742d1; font-size: 11px; font-weight: 700; text-decoration: underline; }
+.auth-resend[hidden] { display: none; }
+.auth-resend:disabled { cursor: wait; opacity: .7; }
 
 @media (max-width: 1240px) { main, footer { margin-right: 5.2vw; margin-left: 5.2vw; } }
 @media (max-width: 800px) {

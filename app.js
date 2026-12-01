@@ -1866,6 +1866,7 @@ function initializeFreeAccessPeriod() {
   const accessCheckButton = document.getElementById('checkSubscriptionAccess');
   let activeUserId = null;
   let startedAt = null;
+  let trialLoadPendingUserId = null;
   let freeAccessGranted = false;
   let expiryCheckStarted = false;
   let accessCheckInProgress = false;
@@ -1942,46 +1943,78 @@ function initializeFreeAccessPeriod() {
   });
   accessCheckButton.addEventListener('click', checkSubscriptionAccess);
   window.addEventListener('csc-subscription-updated', checkSubscriptionAccess);
-  window.addEventListener('csc-auth-updated', event => {
-    const userId = event.detail?.userId || null;
+  async function handleAuthUpdate(userId) {
     if (!userId) {
       activeUserId = null;
       startedAt = null;
+      trialLoadPendingUserId = null;
       timer.hidden = true;
       bannerTitle.textContent = '30 din free tools';
       bannerDescription.textContent = 'Login karein; aapka 30-day timer shuru ho jayega.';
       return;
     }
 
-    if (activeUserId === userId && startedAt !== null) return;
+    if (activeUserId === userId && (startedAt !== null || trialLoadPendingUserId === userId)) return;
     activeUserId = userId;
     startedAt = null;
+    trialLoadPendingUserId = userId;
     freeAccessGranted = false;
     expiryCheckStarted = false;
     const storageKey = `csc-toolkit-trial-${userId}`;
+    let localStartedAt = null;
     try {
       const savedStart = Number(window.localStorage.getItem(storageKey));
       if (Number.isFinite(savedStart) && savedStart > 0 && savedStart <= Date.now()) {
-        startedAt = savedStart;
-      } else {
-        startedAt = Date.now();
+        localStartedAt = savedStart;
+      }
+    } catch (error) {
+      console.warn('Could not read the previous local free access timer.', error);
+    }
+
+    try {
+      if (!window.CSCToolkitAuth?.getOrCreateTrialStart) {
+        throw new Error('Account trial timer service is unavailable.');
+      }
+      const accountStartedAt = await window.CSCToolkitAuth.getOrCreateTrialStart(localStartedAt);
+      if (activeUserId !== userId) return;
+      startedAt = accountStartedAt;
+      try {
         window.localStorage.setItem(storageKey, String(startedAt));
+      } catch (error) {
+        console.warn('Could not cache the account free access timer locally.', error);
       }
       timer.hidden = false;
       updateFreeAccess();
       if (!expiredScreen.hidden && startedAt + duration > Date.now()) unlockWebsite();
       if (!expiredScreen.hidden) checkSubscriptionAccess();
     } catch (error) {
+      if (activeUserId !== userId) return;
       console.error('Could not start the free access timer.', error);
       timer.hidden = false;
       timerCountdown.textContent = 'Unavailable';
       closeWebsite(
-        'Free access timer nahi chal saka',
-        'Free access timer ke liye browser storage allow karein, ya active subscription check karein.'
+        'Account timer setup nahi ho saka',
+        `Account-wide timer database se load nahi hua: ${error.message || 'Dobara try karein.'} Supabase me updated supabase.sql chalakar page refresh karein.`
       );
       checkSubscriptionAccess();
+    } finally {
+      if (trialLoadPendingUserId === userId) trialLoadPendingUserId = null;
     }
+  }
+
+  let authEventVersion = 0;
+  window.addEventListener('csc-auth-updated', event => {
+    authEventVersion += 1;
+    handleAuthUpdate(event.detail?.userId || null);
   });
+  const initialAuthEventVersion = authEventVersion;
+  if (window.CSCToolkitAuth?.getCurrentUserId) {
+    window.CSCToolkitAuth.getCurrentUserId()
+      .then(userId => {
+        if (authEventVersion === initialAuthEventVersion) handleAuthUpdate(userId);
+      })
+      .catch(error => console.error('Could not restore the free access timer session.', error));
+  }
 
   function updateFreeAccess() {
     if (freeAccessGranted || !activeUserId || startedAt === null) return;

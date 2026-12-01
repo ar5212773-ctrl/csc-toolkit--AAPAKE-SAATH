@@ -25,12 +25,23 @@
   <meta name="robots" content="index, follow">
   <meta name="google-site-verification" content="TW71pRgVyISlaDI-1gi3JE0YyIyo56e-bJt28-zJL_M">
   <title>CSC Toolkit — Free Online Tools for CSC VLEs</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "CSC Toolkit",
+      "alternateName": "CSC Toolkit — Everyday Digital Tools",
+      "url": "https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/",
+      "description": "CSC Toolkit provides online calculators, document tools, image and PDF converters, and useful CSC service links.",
+      "inLanguage": ["en", "hi"]
+    }
+  </script>
   <link rel="alternate" type="text/plain" href="https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/llms.txt" title="LLM information">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201-r3">
+  <link rel="stylesheet" href="styles.css?v=20261201-r4">
   <script>
     (function () {
       let lastAlertAt = 0;
@@ -85,8 +96,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js?v=20261130-r4"></script>
-  <script src="auth.js?v=20261201-r9" defer></script>
-  <script src="app.js?v=20261201-r4" defer></script>
+  <script src="auth.js?v=20261201-r10" defer></script>
+  <script src="app.js?v=20261201-r5" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -378,6 +389,7 @@
       </button>
       <p class="auth-google-note">Google se continue karne par pehli baar login ke samay account automatically create ho sakta hai.</p>
       <div class="auth-message" id="authMessage" aria-live="polite" hidden></div>
+      <button class="auth-resend" id="resendConfirmationButton" type="button" hidden>Confirmation email resend karein</button>
     </section>
   </div>
 

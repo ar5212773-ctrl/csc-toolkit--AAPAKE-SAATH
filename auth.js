@@ -14,6 +14,7 @@
   const authEmailInput = document.getElementById('authEmail');
   const authPasswordInput = document.getElementById('authPassword');
   const authSubmitButton = document.getElementById('authSubmitButton');
+  const resendConfirmationButton = document.getElementById('resendConfirmationButton');
   const authLoginTab = document.getElementById('authLoginTab');
   const authSignupTab = document.getElementById('authSignupTab');
   const googleAuthButton = document.getElementById('googleAuthButton');
@@ -64,6 +65,7 @@
     authLoginTab.setAttribute('aria-selected', String(!isSignup));
     authSignupTab.setAttribute('aria-selected', String(isSignup));
     message.hidden = true;
+    resendConfirmationButton.hidden = true;
   }
 
   function openAuth() {
@@ -166,6 +168,26 @@
       const { data, error } = await supabase.auth.getSession();
       if (error) throw error;
       return Boolean(data.session?.user);
+    },
+    async getCurrentUserId() {
+      if (!supabase) return null;
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      return data.session?.user?.id || null;
+    },
+    async getOrCreateTrialStart(localStartedAt) {
+      if (!supabase) throw new Error('Supabase authentication is not configured.');
+      const { data, error } = await supabase.rpc('get_or_create_trial_start', {
+        p_started_at: Number.isFinite(localStartedAt) && localStartedAt > 0 && localStartedAt <= Date.now()
+          ? new Date(localStartedAt).toISOString()
+          : null
+      });
+      if (error) throw error;
+      const startedAt = Date.parse(data);
+      if (!Number.isFinite(startedAt) || startedAt <= 0) {
+        throw new Error('Account trial start time is missing or invalid.');
+      }
+      return startedAt;
     }
   };
 
@@ -267,7 +289,11 @@
           closeAuth();
           return;
         }
-        showMessage('Account ban gaya. Login se pehle apna email confirm karein.', false);
+        resendConfirmationButton.hidden = false;
+        showMessage(
+          'Account request ban gayi. Inbox aur spam folder check karein. Email nahi mile to neeche resend karein.',
+          false
+        );
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -279,6 +305,39 @@
       showMessage(authErrorMessage(error), true);
     } finally {
       authSubmitButton.disabled = false;
+    }
+  });
+  resendConfirmationButton.addEventListener('click', async () => {
+    const email = authEmailInput.value.trim();
+    if (!configured || !supabase) {
+      showMessage('Email confirmation service abhi configure nahi hai.', true);
+      return;
+    }
+    if (!email || !authEmailInput.checkValidity()) {
+      showMessage('Confirmation email resend karne ke liye sahi email address dalein.', true);
+      authEmailInput.focus();
+      return;
+    }
+
+    resendConfirmationButton.disabled = true;
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+        }
+      });
+      if (error) throw error;
+      showMessage(
+        'Resend request accept ho gayi. Inbox aur spam folder check karein. Email phir bhi na aaye to website owner ko Supabase SMTP/email delivery settings configure karni hongi.',
+        false
+      );
+    } catch (error) {
+      console.error('Could not resend the signup confirmation email.', error);
+      showMessage(authErrorMessage(error), true);
+    } finally {
+      resendConfirmationButton.disabled = false;
     }
   });
   googleAuthButton.addEventListener('click', async () => {
