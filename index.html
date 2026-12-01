@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-r4">
+  <link rel="stylesheet" href="styles.css?v=20261201-r1">
   <script>
     (function () {
       let lastAlertAt = 0;
@@ -72,8 +72,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js?v=20261130-r4"></script>
-  <script src="auth.js?v=20261201-r7" defer></script>
-  <script src="app.js?v=20261130-r4" defer></script>
+  <script src="auth.js?v=20261201-r8" defer></script>
+  <script src="app.js?v=20261201-r1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -93,11 +93,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
         <span>Saved</span><span class="saved-count" id="savedCount">0</span>
       </button>
+      <div id="Timer" class="header-timer" role="timer" aria-live="off" hidden>
+        <span>Free trial</span><strong id="timerCountdown">30d 00h 00m</strong>
+      </div>
       <button class="account-button" id="accountButton" type="button">Login</button>
     </div>
   </header>
   <div class="trial-banner" id="trialBanner" role="status" aria-live="polite">
-    <div><strong id="trialBannerTitle">30 din free tools</strong><span id="trialBannerDescription">Pehli visit se 30 din tak website ke tools free use karein.</span></div>
+    <div><strong id="trialBannerTitle">30 din free tools</strong><span id="trialBannerDescription">Login karein; aapka 30-day timer shuru ho jayega.</span></div>
     <a id="trialBannerAction" href="#tools">Explore tools</a>
   </div>
 

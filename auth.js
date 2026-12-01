@@ -204,7 +204,9 @@
       console.error('Could not load activity sharing preferences.', error);
       setStatus(activityStatus, 'Activity sharing settings load nahi hui. Baad me dobara try karein.', true);
     });
-    window.dispatchEvent(new Event('csc-auth-updated'));
+    window.dispatchEvent(new CustomEvent('csc-auth-updated', {
+      detail: { userId: currentUser?.id || null }
+    }));
   }
 
   if (configured) {

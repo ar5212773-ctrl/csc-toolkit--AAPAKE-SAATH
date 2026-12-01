@@ -1830,20 +1830,32 @@ renderConverters();
 renderMoreTools();
 
 function initializeFreeAccessPeriod() {
-  const storageKey = 'csc-toolkit-first-visit';
   const duration = 30 * 24 * 60 * 60 * 1000;
   const bannerTitle = document.getElementById('trialBannerTitle');
   const bannerDescription = document.getElementById('trialBannerDescription');
+  const timer = document.getElementById('Timer');
+  const timerCountdown = document.getElementById('timerCountdown');
   const expiredScreen = document.getElementById('trialExpiredScreen');
   const expiredTitle = document.getElementById('trialExpiredTitle');
   const expiredMessage = document.getElementById('trialExpiredMessage');
   const expiredStatus = document.getElementById('trialExpiredStatus');
   const loginButton = document.getElementById('trialExpiredLogin');
   const accessCheckButton = document.getElementById('checkSubscriptionAccess');
-  let startedAt;
+  let activeUserId = null;
+  let startedAt = null;
   let freeAccessGranted = false;
   let expiryCheckStarted = false;
   let accessCheckInProgress = false;
+
+  function unlockWebsite() {
+    expiredScreen.hidden = true;
+    document.body.style.overflow = '';
+    document.querySelectorAll('[data-trial-blocked="true"]').forEach(element => {
+      element.inert = false;
+      element.removeAttribute('aria-hidden');
+      delete element.dataset.trialBlocked;
+    });
+  }
 
   function closeWebsite(title, message) {
     const wasHidden = expiredScreen.hidden;
@@ -1862,13 +1874,8 @@ function initializeFreeAccessPeriod() {
 
   function reopenWebsite() {
     freeAccessGranted = true;
-    expiredScreen.hidden = true;
-    document.body.style.overflow = '';
-    document.querySelectorAll('[data-trial-blocked="true"]').forEach(element => {
-      element.inert = false;
-      element.removeAttribute('aria-hidden');
-      delete element.dataset.trialBlocked;
-    });
+    unlockWebsite();
+    timer.hidden = true;
     bannerTitle.textContent = 'Premium access active';
     bannerDescription.textContent = 'Aapka active subscription hai. Premium tools use karein.';
     expiredStatus.hidden = true;
@@ -1912,33 +1919,53 @@ function initializeFreeAccessPeriod() {
   });
   accessCheckButton.addEventListener('click', checkSubscriptionAccess);
   window.addEventListener('csc-subscription-updated', checkSubscriptionAccess);
-  window.addEventListener('csc-auth-updated', () => {
-    if (!expiredScreen.hidden) checkSubscriptionAccess();
+  window.addEventListener('csc-auth-updated', event => {
+    const userId = event.detail?.userId || null;
+    if (!userId) {
+      activeUserId = null;
+      startedAt = null;
+      timer.hidden = true;
+      bannerTitle.textContent = '30 din free tools';
+      bannerDescription.textContent = 'Login karein; aapka 30-day timer shuru ho jayega.';
+      return;
+    }
+
+    if (activeUserId === userId && startedAt !== null) return;
+    activeUserId = userId;
+    startedAt = null;
+    freeAccessGranted = false;
+    expiryCheckStarted = false;
+    const storageKey = `csc-toolkit-trial-${userId}`;
+    try {
+      const savedStart = Number(window.localStorage.getItem(storageKey));
+      if (Number.isFinite(savedStart) && savedStart > 0 && savedStart <= Date.now()) {
+        startedAt = savedStart;
+      } else {
+        startedAt = Date.now();
+        window.localStorage.setItem(storageKey, String(startedAt));
+      }
+      timer.hidden = false;
+      updateFreeAccess();
+      if (!expiredScreen.hidden && startedAt + duration > Date.now()) unlockWebsite();
+      if (!expiredScreen.hidden) checkSubscriptionAccess();
+    } catch (error) {
+      console.error('Could not start the free access timer.', error);
+      timer.hidden = false;
+      timerCountdown.textContent = 'Unavailable';
+      closeWebsite(
+        'Free access timer nahi chal saka',
+        'Free access timer ke liye browser storage allow karein, ya active subscription check karein.'
+      );
+      checkSubscriptionAccess();
+    }
   });
 
-  try {
-    const savedStart = Number(window.localStorage.getItem(storageKey));
-    if (Number.isFinite(savedStart) && savedStart > 0 && savedStart <= Date.now()) {
-      startedAt = savedStart;
-    } else {
-      startedAt = Date.now();
-      window.localStorage.setItem(storageKey, String(startedAt));
-    }
-  } catch (error) {
-    console.error('Could not start the free access timer.', error);
-    closeWebsite(
-      'Free access timer nahi chal saka',
-      'Free access timer ke liye browser storage allow karein, ya active subscription check karein.'
-    );
-    checkSubscriptionAccess();
-    return;
-  }
-
-  const endsAt = startedAt + duration;
   function updateFreeAccess() {
-    if (freeAccessGranted) return;
+    if (freeAccessGranted || !activeUserId || startedAt === null) return;
+    const endsAt = startedAt + duration;
     const remaining = endsAt - Date.now();
     if (remaining <= 0) {
+      timerCountdown.textContent = 'Expired';
       closeWebsite(
         '30 din ka free access khatam ho gaya',
         'Tools continue karne ke liye login karke subscription activate karein. Active subscribers apna access check kar sakte hain.'
@@ -1949,12 +1976,14 @@ function initializeFreeAccessPeriod() {
       }
       return;
     }
-    const daysLeft = Math.ceil(remaining / (24 * 60 * 60 * 1000));
+    const daysLeft = Math.floor(remaining / (24 * 60 * 60 * 1000));
+    const hoursLeft = Math.floor((remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+    const minutesLeft = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+    timerCountdown.textContent = `${daysLeft}d ${String(hoursLeft).padStart(2, '0')}h ${String(minutesLeft).padStart(2, '0')}m`;
     bannerTitle.textContent = `30 din free tools — ${daysLeft} din baaki`;
-    bannerDescription.textContent = 'Pehli visit se 30 din tak website ke tools free use karein.';
+    bannerDescription.textContent = 'Aapke pehle login se 30 din ka free access.';
   }
 
-  updateFreeAccess();
   window.setInterval(updateFreeAccess, 60000);
   window.addEventListener('focus', updateFreeAccess);
   document.addEventListener('visibilitychange', () => {
