@@ -328,6 +328,10 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 2px; color: #a1a9b7; font
 .modal-eyebrow { color: #9aa3b3; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
 .tool-modal h2 { margin-top: 5px; font-size: 22px; }.modal-description { margin: 7px 0 21px; color: #8993a5; font-size: 12px; line-height: 1.6; }
 .tool-form { display: grid; gap: 13px; }.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.tool-guide { margin: 0 0 14px; padding: 11px 13px; border: 1px solid #e4e0fb; border-radius: 9px; background: #f8f6ff; color: #6251bd; font-size: 11px; line-height: 1.55; }
+.tool-guide summary { cursor: pointer; font-weight: 800; }
+.tool-guide ol { display: grid; gap: 5px; margin: 9px 0 0; padding-left: 20px; color: #69758b; }
+.tool-hint { margin: -5px 0 0; color: #78839a; font-size: 10px; line-height: 1.55; }
 .field label { display: block; margin-bottom: 6px; color: #5e6a80; font-size: 10px; font-weight: 700; }
 .field input, .field select, .field textarea { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #e5e9f0; border-radius: 8px; outline: 0; background: #fff; color: #37435a; font-size: 11px; }
 .field textarea { min-height: 105px; resize: vertical; }.field input:focus, .field select:focus, .field textarea:focus { border-color: #a99cf4; box-shadow: 0 0 0 3px #f1efff; }
@@ -548,6 +552,9 @@ html[data-theme="dark"] .converter-card h3,
 html[data-theme="dark"] .more-tool-card h3,
 html[data-theme="dark"] .price-card h3,
 html[data-theme="dark"] .section-heading h2 { color: #e7edf7; }
+html[data-theme="dark"] .tool-guide { border-color: #3c365c; background: #24213b; color: #d3cbff; }
+html[data-theme="dark"] .tool-guide ol,
+html[data-theme="dark"] .tool-hint { color: #aab6ca; }
 html[data-theme="dark"] .tool-card-bottom,
 html[data-theme="dark"] .service-card-top,
 html[data-theme="dark"] .footer-bottom { border-color: #2b374b; }

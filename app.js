@@ -148,6 +148,12 @@ const moreTools = [
   { id: 'ai-family-photo', name: 'Family Photo Layout', desc: 'Family photo sheet ka title aur member details preview banayein; yeh AI image generation nahi hai.', category: 'Photo tools', emoji: '👨‍👩‍👧', color: 'orange', available: true }
 ];
 
+const previewOnlyToolIds = new Set([
+  'invitation-maker', 'poster-maker', 'mini-documents-album',
+  'visiting-card-design', 'id-card-album-cover', 'epson-pvc-print',
+  'smart-csc-scanner', 'joint-passport-photo', 'ai-joint-photo', 'ai-family-photo'
+]);
+
 const documentToolIds = new Set(['aadhaar-print', 'aadhaar-pdf', 'pdf-to-jpg', 'image-to-pdf', 'pdf-merge', 'pdf-split']);
 const calculatorToolIds = new Set(['emi', 'gst', 'age', 'calc', 'date']);
 const utilityToolIds = new Set(tools
@@ -450,6 +456,7 @@ async function showTool(toolId) {
   modalResult.innerHTML = '';
   generatedDocument = null;
   modalBody.innerHTML = getToolForm(tool.id);
+  modalBody.insertAdjacentHTML('afterbegin', getToolGuide(tool.id));
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
   const firstInput = modalBody.querySelector('input, textarea, select, button');
@@ -523,7 +530,7 @@ function getToolForm(id) {
   const moreToolForm = getMoreToolForm(id);
   if (moreToolForm) return moreToolForm;
   if (id === 'smart-ai') return `<form class="tool-form" data-action="ai-assistant">
-    <p class="privacy-note">Aapka sawal OpenAI ko Supabase ke zariye bheja jayega; CSC Toolkit sawal save nahi karta. Password, OTP, PIN ya bank/card details na bhejein. AI ke jawab ko verify karein.</p>
+    <p class="privacy-note">Aapka sawal ChatGPT (OpenAI API) ko Supabase ke zariye bheja jayega; CSC Toolkit sawal save nahi karta. ChatGPT app subscription se API access nahi milta. Password, OTP, PIN ya bank/card details na bhejein; jawab verify karein.</p>
     <div class="field"><label for="aiPrompt">Aap kya poochna chahte hain?</label><textarea id="aiPrompt" name="prompt" rows="5" minlength="10" maxlength="2000" placeholder="Jaise: Hindi mein ek formal leave application ka draft banao." required></textarea></div>
     <div class="field"><label for="aiLanguage">Jawab ki bhasha</label><select id="aiLanguage" name="language">
       <option value="auto" selected>Sawal ki bhasha</option><option value="hi">Hindi</option><option value="en">English</option>
@@ -531,12 +538,7 @@ function getToolForm(id) {
       <option value="pa">ਪੰਜਾਬੀ</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
     </select></div>
     <button class="primary-action" type="submit">AI se poochhein</button></form>`;
-  const upcomingToolIds = new Set([
-    'invitation-maker', 'poster-maker', 'mini-documents-album',
-    'visiting-card-design', 'id-card-album-cover', 'epson-pvc-print',
-    'smart-csc-scanner', 'joint-passport-photo', 'ai-joint-photo', 'ai-family-photo'
-  ]);
-  if (upcomingToolIds.has(id)) {
+  if (previewOnlyToolIds.has(id)) {
     const tool = moreTools.find(item => item.id === id);
     const heading = tool ? tool.name : 'Smart AI Tools';
     return `<form class="tool-form" data-action="upcoming-preview">
@@ -561,16 +563,16 @@ function getToolForm(id) {
     <div class="field"><label for="birthDate">Date of birth</label><input id="birthDate" name="birthDate" type="date" required></div>
     <button class="primary-action" type="submit">Calculate age</button></form>`;
   if (id === 'image') return `<form class="tool-form" data-action="image">
-    <div class="upload-area"><p>Choose a photo (JPG, PNG or WebP). It stays on this device.</p><input id="imageFile" name="image" type="file" accept="image/jpeg,image/png,image/webp" required><img class="image-preview" id="imagePreview" alt="Selected image preview" hidden></div>
+    <div class="upload-area"><p>Choose a photo (JPG, PNG or WebP, up to 25 MB). It stays on this device.</p><input id="imageFile" name="image" type="file" accept="image/jpeg,image/png,image/webp" required><img class="image-preview" id="imagePreview" alt="Selected image preview" hidden></div>
     <div class="form-row"><div class="field"><label for="imageQuality">Quality: <span id="qualityValue">80%</span></label><input id="imageQuality" name="quality" type="range" min="20" max="95" value="80"></div><div class="field"><label for="imageFormat">Output format</label><select id="imageFormat" name="format"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div></div>
     <div class="form-row"><div class="field"><label for="imageMaxSize">Target size (KB)</label><input id="imageMaxSize" name="maxSize" type="number" min="10" max="10240" value="200" required></div><div class="field"><label for="imageMaxDimension">Max dimension (px)</label><input id="imageMaxDimension" name="maxDimension" type="number" min="100" max="8192" value="2400" required></div></div>
     <button class="primary-action" type="submit">Compress image</button></form>`;
   if (id === 'photo-maker') return `<form class="tool-form" data-action="photo-maker">
-    <div class="upload-area"><p>Choose a portrait photo. Image processing stays on this device.</p><input id="photoFile" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><canvas class="photo-preview" id="photoPreview" aria-label="Passport photo crop preview" hidden></canvas></div>
+    <div class="upload-area"><p>Choose a clear portrait photo (JPG, PNG or WebP, up to 25 MB). Processing stays on this device.</p><input id="photoFile" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><canvas class="photo-preview" id="photoPreview" aria-label="Passport photo crop preview" hidden></canvas></div>
     <div class="form-row"><div class="field"><label for="photoPreset">Photo size</label><select id="photoPreset" name="preset"><option value="passport">Passport · 35 × 45 mm</option><option value="square">Square · 2 × 2 in</option></select></div><div class="field"><label for="photoBackground">Sheet background</label><select id="photoBackground" name="background"><option value="#ffffff">White</option><option value="#eaf4ff">Light blue</option><option value="#f0f0f0">Light grey</option></select></div></div>
     <div class="field"><label for="photoZoom">Zoom: <span id="photoZoomValue">100%</span></label><input id="photoZoom" name="zoom" type="range" min="100" max="200" value="100"></div>
-    <div class="field"><label for="photoPosition">Vertical crop position</label><input id="photoPosition" name="position" type="range" min="0" max="100" value="50"></div>
-    <button class="primary-action" type="submit">Make 4×6 photo sheet</button></form>`;
+    <div class="form-row"><div class="field"><label for="photoHorizontalPosition">Horizontal framing: <span id="photoHorizontalPositionValue">50%</span></label><input id="photoHorizontalPosition" name="horizontalPosition" type="range" min="0" max="100" value="50"></div><div class="field"><label for="photoPosition">Vertical framing: <span id="photoPositionValue">50%</span></label><input id="photoPosition" name="position" type="range" min="0" max="100" value="50"></div></div>
+    <button class="primary-action" type="submit">Make 4×6 photo sheet</button><p class="tool-hint">Before printing, check the photo dimensions required by the receiving authority. Print at actual size / 100%.</p></form>`;
   if (id === 'aadhaar-print') return `<form class="tool-form" data-action="aadhaar-print">
     <p class="privacy-note">Select your own front and back images. This tool only arranges them for printing; it does not edit Aadhaar details. Files stay on this device.</p>
     <div class="field"><label for="aadhaarFront">Front side image</label><input id="aadhaarFront" name="front" type="file" accept="image/jpeg,image/png,image/webp" required></div>
@@ -606,16 +608,17 @@ function getToolForm(id) {
     <div class="field"><label for="pdfSplitMode">Output</label><select id="pdfSplitMode" name="mode"><option value="range">One PDF for selected range</option><option value="each">Separate PDF for each page</option></select></div>
     <button class="primary-action" type="submit">Split PDF</button></form>`;
   if (id === 'image-cropper') return `<form class="tool-form" data-action="image-cropper">
-    <div class="upload-area"><p>Choose a JPG, PNG or WebP image.</p><input id="cropFile" name="image" type="file" accept="image/jpeg,image/png,image/webp" required><canvas class="photo-preview" id="cropPreview" aria-label="Image crop preview" hidden></canvas></div>
+    <div class="upload-area"><p>Choose a JPG, PNG or WebP image (up to 25 MB). The darkened area outside the crop box will be excluded.</p><input id="cropFile" name="image" type="file" accept="image/jpeg,image/png,image/webp" required><canvas class="photo-preview crop-preview" id="cropPreview" aria-label="Full image with selected crop area" hidden></canvas></div>
     <div class="form-row"><div class="field"><label for="cropLeft">Left: <span id="cropLeftValue">15%</span></label><input id="cropLeft" name="left" type="range" min="0" max="90" value="15"></div><div class="field"><label for="cropTop">Top: <span id="cropTopValue">15%</span></label><input id="cropTop" name="top" type="range" min="0" max="90" value="15"></div></div>
     <div class="form-row"><div class="field"><label for="cropWidth">Width: <span id="cropWidthValue">70%</span></label><input id="cropWidth" name="width" type="range" min="10" max="100" value="70"></div><div class="field"><label for="cropHeight">Height: <span id="cropHeightValue">70%</span></label><input id="cropHeight" name="height" type="range" min="10" max="100" value="70"></div></div>
-    <button class="primary-action" type="submit">Crop and download JPG</button></form>`;
+    <button class="primary-action" type="submit">Crop and download JPG</button><p class="tool-hint">Move Left/Top to reposition the crop; adjust Width/Height to resize it. The shaded part is excluded. Transparent pixels become white in the JPG.</p></form>`;
   if (id === 'photo-name-date') return `<form class="tool-form" data-action="photo-name-date">
-    <div class="upload-area"><p>Choose a photo. Text will be added in a clear strip at the bottom.</p><input id="photoTextFile" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+    <div class="upload-area"><p>Choose a photo (JPG, PNG or WebP, up to 25 MB). Text will be added in a clear strip at the bottom.</p><input id="photoTextFile" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></div>
     <div class="field"><label for="photoTextName">Name</label><input id="photoTextName" name="name" type="text" maxlength="60" placeholder="Enter name" required></div>
     <div class="field"><label for="photoTextDate">Date (optional)</label><input id="photoTextDate" name="date" type="date"></div>
     <button class="primary-action" type="submit">Add name and date</button></form>`;
   if (id === 'photo-signature') return `<form class="tool-form" data-action="photo-signature">
+    <p class="privacy-note">JPG, PNG or WebP images up to 25 MB each; processing stays on this device.</p>
     <div class="field"><label for="signaturePhoto">Photo</label><input id="signaturePhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></div>
     <div class="field"><label for="signatureFile">Signature</label><input id="signatureFile" name="signature" type="file" accept="image/jpeg,image/png,image/webp" required></div>
     <div class="field"><label for="signatureLayout">Arrangement</label><select id="signatureLayout" name="layout"><option value="horizontal">Side by side</option><option value="vertical">Photo above signature</option></select></div>
@@ -633,6 +636,43 @@ function getToolForm(id) {
   return `<form class="tool-form" data-action="date">
     <div class="form-row"><div class="field"><label for="startDate">Start date</label><input id="startDate" name="start" type="date" required></div><div class="field"><label for="endDate">End date</label><input id="endDate" name="end" type="date" required></div></div>
     <button class="primary-action" type="submit">Count days</button></form>`;
+}
+
+const toolUsageGuides = new Map([
+  ['smart-ai', ['Apna sawal likhein (kam se kam 10 characters).', 'Jawab ki bhasha chunein ya sawal wali bhasha rehne dein.', 'AI se poochhein; jawab ko verify karein, aur password/OTP/PIN share na karein.']],
+  ['emi', ['Loan amount, annual interest rate aur loan period bharein.', 'Calculate EMI dabayein.', 'Monthly EMI, total payment aur interest ko result mein dekhein.']],
+  ['gst', ['Amount aur GST rate bharein.', 'GST add karna hai ya included amount se nikalna hai, chunein.', 'Calculate GST dabakar breakdown dekhein.']],
+  ['age', ['Date of birth select karein.', 'Calculate age dabayein.', 'Umar years, months aur days mein dekhein.']],
+  ['image', ['JPG, PNG ya WebP photo (25 MB tak) choose karein.', 'Target KB, maximum dimensions, quality aur output format set karein.', 'Compress image dabayein; target na mile to result ki note padhein.']],
+  ['photo-maker', ['Saaf portrait photo choose karein; preview mein framing check karein.', 'Photo size/background chunein, phir zoom aur horizontal/vertical framing adjust karein.', '4×6 sheet banayein; single photo ya sheet download karein aur print par actual size / 100% select karein.']],
+  ['aadhaar-print', ['Front aur back ki alag images choose karein.', '4×6 print sheet banayein.', 'Preview check karke download karein; printer mein 4×6 paper aur actual size select karein.']],
+  ['aadhaar-pdf', ['Aadhaar PDF choose karein; zaroorat ho to PDF password enter karein.', 'Paper size aur layout select karein; layout note padhkar sahi option chunein.', 'Print-ready PDF banayein aur download karein. Output PDF password-protected nahi hogi.']],
+  ['word', ['Text box mein text type ya paste karein.', 'Count words dabayein.', 'Words, characters aur estimated reading time dekhein.']],
+  ['text', ['Text paste karein aur conversion style chunein.', 'Convert text dabayein.', 'Result ko copy karein.']],
+  ['pdf-to-jpg', ['PDF choose karein aur first/last page number bharein.', 'Resolution chunein; page range 20 pages tak rakhein.', 'Convert pages to JPG dabayein aur images download karein.']],
+  ['image-to-pdf', ['Ek ya kai JPG, PNG ya WebP images choose karein (20 tak).', 'Create PDF dabayein.', 'PDF download karein; har image apne A4 page par aayegi.']],
+  ['pdf-merge', ['2–10 PDF files choose karein (total size 50 MB tak).', 'File picker mein desired order set karein.', 'Merge PDFs dabayein aur combined file download karein.']],
+  ['pdf-split', ['PDF choose karein aur first/last page number bharein.', 'Ek range PDF ya har page ki alag file chunein; maximum 30 pages.', 'Split PDF dabakar bani file(s) download karein.']],
+  ['image-cropper', ['JPG, PNG ya WebP image choose karein; poori photo par crop box dekhein.', 'Left/Top se box move karein; Width/Height se size set karein.', 'Crop and download JPG dabayein. Box ke bahar ka dark hissa output mein nahi aayega.']],
+  ['photo-name-date', ['Photo choose karein aur naam type karein.', 'Date optional hai; zaroorat ho to select karein.', 'Add name and date dabayein aur result download karein.']],
+  ['photo-signature', ['Photo aur signature ki image choose karein.', 'Side-by-side ya vertical arrangement chunein.', 'Combine photo and signature dabayein; preview check karke download karein.']],
+  ['calc', ['Numbers aur +, −, ×, ÷, %, parentheses wale expression type karein.', 'Calculate dabayein.', 'Result dekhein; invalid expression ho to message ke hisaab se sudharein.']],
+  ['date', ['Start date aur end date select karein.', 'Count days dabayein.', 'Dono dates ke beech ke din result mein dekhein.']],
+  ['whatsapp-qr', ['WhatsApp number country code ke saath, bina + ke likhein (jaise 919876543210).', 'Chahein to pre-filled message add karein.', 'QR banayein, download karein aur share karne se pehle scan karke test karein.']],
+  ['csc-billing', ['Service centre, service/item, quantity aur rate bharein.', 'Customer/reference optional hain; applicable tax select karein.', 'Receipt taiyar karke details check karein. Yeh self-prepared receipt hai, official CSC invoice nahi.']],
+  ['affidavit-maker', ['Naam, address, subject, statement, place aur date bharein.', 'Editable draft banayein; poora text aur facts review karein.', 'Copy/print/download karein. Sign/notarize karne se pehle legal professional se verify karein.']],
+  ['agreement-maker', ['Title, dono parties, terms, place aur date bharein.', 'Editable draft banayein aur har term verify karein.', 'Copy/print/download karein; zaroorat par legal advice lein.']],
+  ['bank-application', ['Request type, naam, bank/branch aur details bharein.', 'Date aur optional account ke last 4 digits add karein.', 'Draft banakar review karein; bank ke official process mein submit karein.']],
+  ['bank-statement-request', ['Naam, bank/branch aur statement period ki dates bharein.', 'Optional taur par sirf account ke last 4 digits dein; start date end se pehle ho.', 'Request letter banayein. Asli statement sirf bank issue kar sakta hai.']],
+  ['application-maker', ['Office/recipient, subject, naam aur application details bharein.', 'Place aur date add karein.', 'Draft banayein, review karein aur copy/print/download karein.']],
+  ['biodata-maker', ['Naam aur contact details bharein; baaki profile fields optional hain.', 'Biodata draft banayein.', 'Details check karke copy/print/download karein.']],
+]);
+
+function getToolGuide(toolId) {
+  const steps = toolUsageGuides.get(toolId) || (previewOnlyToolIds.has(toolId)
+    ? ['Title/naam aur details bharein; date/place optional hain.', 'Printable preview banayein, phir text review karke copy/print/download karein.', 'Note: yeh abhi simple text preview hai—full design, scanner ya AI image generation nahi.']
+    : ['Zaroori fields bharein aur options chunein.', 'Tool ka button dabakar result banayein.', 'Result check karke copy ya download karein.']);
+  return `<details class="tool-guide" open><summary>Kaise use karein?</summary><ol>${steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></details>`;
 }
 
 function closeModal() {
@@ -781,6 +821,9 @@ function loadImage(file) {
   if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     return Promise.reject(new Error('JPG, PNG ya WebP image select karein.'));
   }
+  if (file.size > 25 * 1024 * 1024) {
+    return Promise.reject(new Error('Image 25 MB se chhoti honi chahiye.'));
+  }
   const url = URL.createObjectURL(file);
   const image = new Image();
   return new Promise((resolve, reject) => {
@@ -925,7 +968,7 @@ function photoDimensions(preset) {
     : { width: Math.round(35 * 300 / 25.4), height: Math.round(45 * 300 / 25.4) };
 }
 
-function drawPortraitCrop(context, image, x, y, width, height, zoom, position, background) {
+function drawPortraitCrop(context, image, x, y, width, height, zoom, horizontalPosition, verticalPosition, background) {
   context.fillStyle = background;
   context.fillRect(x, y, width, height);
   const targetRatio = width / height;
@@ -935,8 +978,8 @@ function drawPortraitCrop(context, image, x, y, width, height, zoom, position, b
   else cropHeight = cropWidth / targetRatio;
   cropWidth /= zoom;
   cropHeight /= zoom;
-  const cropX = (image.naturalWidth - cropWidth) / 2;
-  const cropY = (image.naturalHeight - cropHeight) * position;
+  const cropX = (image.naturalWidth - cropWidth) * horizontalPosition;
+  const cropY = (image.naturalHeight - cropHeight) * verticalPosition;
   context.drawImage(image, cropX, cropY, cropWidth, cropHeight, x, y, width, height);
 }
 
@@ -951,7 +994,10 @@ function updatePhotoPreview() {
   const context = preview.getContext('2d');
   if (!context) return;
   drawPortraitCrop(context, photoMakerImage, 0, 0, dimensions.width, dimensions.height,
-    Number(form.elements.zoom.value) / 100, Number(form.elements.position.value) / 100, '#fff');
+    Number(form.elements.zoom.value) / 100,
+    Number(form.elements.horizontalPosition.value) / 100,
+    Number(form.elements.position.value) / 100,
+    form.elements.background.value);
   preview.hidden = false;
 }
 
@@ -960,13 +1006,14 @@ async function makePhotoSheet(form) {
   const dimensions = photoDimensions(form.elements.preset.value);
   const background = form.elements.background.value;
   const zoom = Number(form.elements.zoom.value) / 100;
-  const position = Number(form.elements.position.value) / 100;
+  const horizontalPosition = Number(form.elements.horizontalPosition.value) / 100;
+  const verticalPosition = Number(form.elements.position.value) / 100;
   const singleCanvas = document.createElement('canvas');
   singleCanvas.width = dimensions.width;
   singleCanvas.height = dimensions.height;
   const singleContext = singleCanvas.getContext('2d');
   if (!singleContext) throw new Error('Photo canvas browser mein available nahi hai.');
-  drawPortraitCrop(singleContext, photoMakerImage, 0, 0, dimensions.width, dimensions.height, zoom, position, background);
+  drawPortraitCrop(singleContext, photoMakerImage, 0, 0, dimensions.width, dimensions.height, zoom, horizontalPosition, verticalPosition, background);
 
   const sheet = document.createElement('canvas');
   sheet.width = 1200;
@@ -986,7 +1033,7 @@ async function makePhotoSheet(form) {
     for (let column = 0; column < columns; column++) {
       const x = startX + column * (dimensions.width + gap);
       const y = startY + row * (dimensions.height + gap);
-      drawPortraitCrop(context, photoMakerImage, x, y, dimensions.width, dimensions.height, zoom, position, background);
+      drawPortraitCrop(context, photoMakerImage, x, y, dimensions.width, dimensions.height, zoom, horizontalPosition, verticalPosition, background);
     }
   }
   const photoBlob = await addJpegResolution(await canvasToBlob(singleCanvas, 'image/jpeg', 0.94), 300);
@@ -1412,13 +1459,26 @@ function updateCropperPreview() {
   if (!cropperImage) return;
   const crop = cropSelection(cropperImage, form);
   const preview = form.querySelector('#cropPreview');
-  const scale = Math.min(1, 640 / crop.width, 420 / crop.height);
-  preview.width = Math.max(1, Math.round(crop.width * scale));
-  preview.height = Math.max(1, Math.round(crop.height * scale));
+  const scale = Math.min(1, 640 / cropperImage.naturalWidth, 420 / cropperImage.naturalHeight);
+  preview.width = Math.max(1, Math.round(cropperImage.naturalWidth * scale));
+  preview.height = Math.max(1, Math.round(cropperImage.naturalHeight * scale));
   const context = preview.getContext('2d');
   if (!context) return;
-  context.clearRect(0, 0, preview.width, preview.height);
-  context.drawImage(cropperImage, crop.x, crop.y, crop.width, crop.height, 0, 0, preview.width, preview.height);
+  context.drawImage(cropperImage, 0, 0, preview.width, preview.height);
+  const left = crop.x * scale;
+  const top = crop.y * scale;
+  const width = crop.width * scale;
+  const height = crop.height * scale;
+  context.fillStyle = 'rgba(12, 18, 32, .56)';
+  context.fillRect(0, 0, preview.width, top);
+  context.fillRect(0, top, left, height);
+  context.fillRect(left + width, top, preview.width - left - width, height);
+  context.fillRect(0, top + height, preview.width, preview.height - top - height);
+  context.save();
+  context.strokeStyle = '#fff';
+  context.lineWidth = Math.max(2, 2 / scale);
+  context.strokeRect(left, top, width, height);
+  context.restore();
   preview.hidden = false;
 }
 
@@ -1741,6 +1801,9 @@ document.getElementById('clearServiceFilters').addEventListener('click', () => {
   renderServices();
 });
 document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('aiFooterButton').addEventListener('click', () => {
+  showTool('smart-ai');
+});
 modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
 modal.addEventListener('submit', handleToolSubmit);
 modal.addEventListener('click', async event => {
@@ -1785,8 +1848,12 @@ modal.addEventListener('click', async event => {
 });
 modal.addEventListener('input', event => {
   if (event.target.id === 'imageQuality') document.getElementById('qualityValue').textContent = `${event.target.value}%`;
-  if (event.target.id === 'photoZoom') document.getElementById('photoZoomValue').textContent = `${event.target.value}%`;
-  if (['photoZoom', 'photoPosition'].includes(event.target.id)) updatePhotoPreview();
+  const photoForm = event.target.closest('[data-action="photo-maker"]');
+  if (photoForm && ['photoZoom', 'photoHorizontalPosition', 'photoPosition'].includes(event.target.id)) {
+    const valueLabel = photoForm.querySelector(`#${event.target.id}Value`);
+    if (valueLabel) valueLabel.textContent = `${event.target.value}%`;
+    updatePhotoPreview();
+  }
   if (event.target.closest('[data-action="image-cropper"]')) updateCropperPreview();
 });
 modal.addEventListener('change', event => {
@@ -1800,29 +1867,34 @@ modal.addEventListener('change', event => {
     preview.hidden = false;
   }
   if (event.target.id === 'photoFile') {
+    const form = event.target.closest('[data-action="photo-maker"]');
+    if (photoMakerUrl) URL.revokeObjectURL(photoMakerUrl);
+    photoMakerUrl = null;
+    photoMakerImage = null;
+    if (form) form.querySelector('#photoPreview').hidden = true;
     const file = event.target.files[0];
     if (!file) return;
     loadImage(file).then(loaded => {
-      const form = modalBody.querySelector('[data-action="photo-maker"]');
       if (modal.hidden || !form || form.elements.photo.files[0] !== file) {
         URL.revokeObjectURL(loaded.url);
         return;
       }
-      if (photoMakerUrl) URL.revokeObjectURL(photoMakerUrl);
       photoMakerImage = loaded.image;
       photoMakerUrl = loaded.url;
       updatePhotoPreview();
-    }).catch(error => setResult(escapeHtml(error.message)));
+    }).catch(error => {
+      if (!modal.hidden && form && form.elements.photo.files[0] === file) reportToolError(form, error);
+    });
   }
   if (event.target.id === 'cropFile') {
-    const file = event.target.files[0];
-    if (!file) return;
     const form = event.target.closest('.tool-form');
     if (cropperImageUrl) URL.revokeObjectURL(cropperImageUrl);
     cropperImage = null;
     cropperImageUrl = null;
     cropperImageFile = null;
-    form.querySelector('#cropPreview').hidden = true;
+    if (form) form.querySelector('#cropPreview').hidden = true;
+    const file = event.target.files[0];
+    if (!file) return;
     if (file.size > 25 * 1024 * 1024) {
       reportToolError(form, new Error('Image 25 MB se chhoti honi chahiye.'));
       return;
@@ -1837,7 +1909,9 @@ modal.addEventListener('change', event => {
       cropperImageUrl = loaded.url;
       cropperImageFile = file;
       updateCropperPreview();
-    }).catch(error => reportToolError(form, error));
+    }).catch(error => {
+      if (!modal.hidden && form && form.elements.image.files[0] === file) reportToolError(form, error);
+    });
   }
   if (['photoPreset', 'photoBackground'].includes(event.target.id)) updatePhotoPreview();
 });
