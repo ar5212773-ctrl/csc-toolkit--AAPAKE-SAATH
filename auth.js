@@ -12,9 +12,16 @@
   const authNameField = document.getElementById('authNameField');
   const authNameInput = document.getElementById('authName');
   const authEmailInput = document.getElementById('authEmail');
+  const authEmailField = document.getElementById('authEmailField');
   const authPasswordInput = document.getElementById('authPassword');
+  const authPasswordField = document.getElementById('authPasswordField');
+  const authPasswordConfirmField = document.getElementById('authPasswordConfirmField');
+  const authPasswordConfirmInput = document.getElementById('authPasswordConfirm');
   const authSubmitButton = document.getElementById('authSubmitButton');
   const resendConfirmationButton = document.getElementById('resendConfirmationButton');
+  const forgotPasswordButton = document.getElementById('authForgotPasswordButton');
+  const authTabs = document.getElementById('authTabs');
+  const authSocialOptions = document.getElementById('authSocialOptions');
   const authLoginTab = document.getElementById('authLoginTab');
   const authSignupTab = document.getElementById('authSignupTab');
   const googleAuthButton = document.getElementById('googleAuthButton');
@@ -52,17 +59,39 @@
   function setAuthMode(mode) {
     authMode = mode;
     const isSignup = mode === 'signup';
+    const isForgot = mode === 'forgot';
+    const isRecovery = mode === 'recovery';
+    const isPasswordReset = isForgot || isRecovery;
     authNameField.hidden = !isSignup;
     authNameInput.required = isSignup;
-    authPasswordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
-    authTitle.textContent = isSignup ? 'Create your account' : 'Welcome back';
+    authEmailField.hidden = isRecovery;
+    authEmailInput.required = !isRecovery;
+    authPasswordField.hidden = isForgot;
+    authPasswordInput.required = !isForgot;
+    authPasswordInput.autocomplete = isSignup || isRecovery ? 'new-password' : 'current-password';
+    authPasswordConfirmField.hidden = !isRecovery;
+    authPasswordConfirmInput.required = isRecovery;
+    authTabs.hidden = isPasswordReset;
+    authSocialOptions.hidden = isPasswordReset;
+    forgotPasswordButton.hidden = mode !== 'login';
+    authTitle.textContent = isSignup ? 'Create your account'
+      : isForgot ? 'Reset your password'
+        : isRecovery ? 'Set a new password'
+          : 'Welcome back';
     authDescription.textContent = isSignup
       ? 'Account banane ke baad email confirm karke login karein.'
-      : 'Apne account me login karein, ya naya account banayein.';
-    authSubmitButton.textContent = isSignup ? 'Create account' : 'Login';
+      : isForgot
+        ? 'Apne account ka email dalein. Password reset link aapko email par bheja jayega.'
+        : isRecovery
+          ? 'Apna naya password set karein.'
+          : 'Apne account me login karein, ya naya account banayein.';
+    authSubmitButton.textContent = isSignup ? 'Create account'
+      : isForgot ? 'Reset link bhejein'
+        : isRecovery ? 'Naya password save karein'
+          : 'Login';
     authLoginTab.classList.toggle('active', !isSignup);
     authSignupTab.classList.toggle('active', isSignup);
-    authLoginTab.setAttribute('aria-selected', String(!isSignup));
+    authLoginTab.setAttribute('aria-selected', String(mode === 'login'));
     authSignupTab.setAttribute('aria-selected', String(isSignup));
     message.hidden = true;
     resendConfirmationButton.hidden = true;
@@ -186,6 +215,16 @@
       if (error) throw error;
       return data.session?.user?.id || null;
     },
+    async getCurrentUserAccess() {
+      if (!supabase) return { userId: null, isOwner: false };
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      const user = data.session?.user;
+      return {
+        userId: user?.id || null,
+        isOwner: user?.app_metadata?.role === 'owner'
+      };
+    },
     async getOrCreateTrialStart(localStartedAt) {
       if (!supabase) throw new Error('Supabase authentication is not configured.');
       const { data, error } = await supabase.rpc('get_or_create_trial_start', {
@@ -244,7 +283,10 @@
       setStatus(activityStatus, 'Activity sharing settings load nahi hui. Baad me dobara try karein.', true);
     });
     window.dispatchEvent(new CustomEvent('csc-auth-updated', {
-      detail: { userId: currentUser?.id || null }
+      detail: {
+        userId: currentUser?.id || null,
+        isOwner: currentUser?.app_metadata?.role === 'owner'
+      }
     }));
   }
 
@@ -254,7 +296,16 @@
       supabase.auth.getSession()
         .then(({ data }) => updateAccount(data.session))
         .catch(error => console.error('Could not restore the Supabase session.', error));
-      supabase.auth.onAuthStateChange((_event, session) => updateAccount(session));
+      supabase.auth.onAuthStateChange((event, session) => {
+        updateAccount(session);
+        if (event === 'PASSWORD_RECOVERY') {
+          setAuthMode('recovery');
+          modal.hidden = false;
+          document.body.style.overflow = 'hidden';
+          showMessage('Email link verify ho gaya. Ab naya password set karein.');
+          authPasswordInput.focus();
+        }
+      });
     } catch (error) {
       console.error('Could not initialize Supabase authentication.', error);
     }
@@ -274,6 +325,10 @@
   modal.addEventListener('click', event => { if (event.target === modal) closeAuth(); });
   authLoginTab.addEventListener('click', () => setAuthMode('login'));
   authSignupTab.addEventListener('click', () => setAuthMode('signup'));
+  forgotPasswordButton.addEventListener('click', () => {
+    setAuthMode('forgot');
+    authEmailInput.focus();
+  });
   authForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!configured || !supabase) {
@@ -285,7 +340,22 @@
     try {
       const email = authEmailInput.value.trim();
       const password = authPasswordInput.value;
-      if (authMode === 'signup') {
+      if (authMode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}${window.location.pathname}`
+        });
+        if (error) throw error;
+        showMessage('Agar is email se account maujood hai, password reset link bhej diya gaya hai. Inbox aur spam folder check karein.');
+      } else if (authMode === 'recovery') {
+        if (password !== authPasswordConfirmInput.value) {
+          throw new Error('Dono password match nahi karte.');
+        }
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        authForm.reset();
+        setAuthMode('login');
+        showMessage('Password update ho gaya. Aap ab apne account ka use jaari rakh sakte hain.');
+      } else if (authMode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,

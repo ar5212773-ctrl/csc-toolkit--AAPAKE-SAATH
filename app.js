@@ -1989,6 +1989,7 @@ function initializeFreeAccessPeriod() {
   const duration = 30 * 24 * 60 * 60 * 1000;
   const bannerTitle = document.getElementById('trialBannerTitle');
   const bannerDescription = document.getElementById('trialBannerDescription');
+  const bannerAction = document.getElementById('trialBannerAction');
   const timer = document.getElementById('Timer');
   const timerCountdown = document.getElementById('timerCountdown');
   const expiredScreen = document.getElementById('trialExpiredScreen');
@@ -2076,19 +2077,35 @@ function initializeFreeAccessPeriod() {
   });
   accessCheckButton.addEventListener('click', checkSubscriptionAccess);
   window.addEventListener('csc-subscription-updated', checkSubscriptionAccess);
-  async function handleAuthUpdate(userId) {
+  async function handleAuthUpdate(userId, isOwner = false) {
     if (!userId) {
       activeUserId = null;
       startedAt = null;
       trialLoadPendingUserId = null;
+      freeAccessGranted = false;
       timer.hidden = true;
+      bannerAction.hidden = false;
       bannerTitle.textContent = '30 din free tools';
       bannerDescription.textContent = 'Login karein; aapka 30-day timer shuru ho jayega.';
       return;
     }
 
+    if (isOwner) {
+      activeUserId = userId;
+      startedAt = null;
+      trialLoadPendingUserId = null;
+      freeAccessGranted = true;
+      timer.hidden = true;
+      bannerAction.hidden = true;
+      bannerTitle.textContent = 'Owner access active';
+      bannerDescription.textContent = 'Owner account par 30-day limit lagu nahi hoti.';
+      unlockWebsite();
+      return;
+    }
+
     if (activeUserId === userId && (startedAt !== null || trialLoadPendingUserId === userId)) return;
     activeUserId = userId;
+    bannerAction.hidden = false;
     startedAt = null;
     trialLoadPendingUserId = userId;
     freeAccessGranted = false;
@@ -2138,13 +2155,15 @@ function initializeFreeAccessPeriod() {
   let authEventVersion = 0;
   window.addEventListener('csc-auth-updated', event => {
     authEventVersion += 1;
-    handleAuthUpdate(event.detail?.userId || null);
+    handleAuthUpdate(event.detail?.userId || null, event.detail?.isOwner === true);
   });
   const initialAuthEventVersion = authEventVersion;
-  if (window.CSCToolkitAuth?.getCurrentUserId) {
-    window.CSCToolkitAuth.getCurrentUserId()
-      .then(userId => {
-        if (authEventVersion === initialAuthEventVersion) handleAuthUpdate(userId);
+  if (window.CSCToolkitAuth?.getCurrentUserAccess) {
+    window.CSCToolkitAuth.getCurrentUserAccess()
+      .then(access => {
+        if (authEventVersion === initialAuthEventVersion) {
+          handleAuthUpdate(access.userId, access.isOwner);
+        }
       })
       .catch(error => console.error('Could not restore the free access timer session.', error));
   }
