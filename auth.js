@@ -28,6 +28,10 @@
   const feedbackForm = document.getElementById('feedbackForm');
   const feedbackStatus = document.getElementById('feedbackStatus');
   const feedbackSubmit = document.getElementById('feedbackSubmit');
+  const ownerFeedbackInbox = document.getElementById('ownerFeedbackInbox');
+  const ownerFeedbackRefresh = document.getElementById('ownerFeedbackRefresh');
+  const ownerFeedbackList = document.getElementById('ownerFeedbackList');
+  const ownerFeedbackStatus = document.getElementById('ownerFeedbackStatus');
   const activityStatus = document.getElementById('activityStatus');
   const activityPublicOptIn = document.getElementById('activityPublicOptIn');
   const saveActivityConsentButton = document.getElementById('saveActivityConsent');
@@ -114,6 +118,61 @@
     element.hidden = false;
     element.classList.toggle('error', isError);
   }
+
+  async function loadOwnerFeedback() {
+    const isOwner = currentUser?.app_metadata?.role === 'owner';
+    ownerFeedbackInbox.hidden = !isOwner;
+    if (!isOwner || !supabase) {
+      ownerFeedbackList.replaceChildren();
+      return;
+    }
+
+    const ownerUserId = currentUser.id;
+    ownerFeedbackRefresh.disabled = true;
+    setStatus(ownerFeedbackStatus, 'Feedback load ho raha hai...');
+    try {
+      const { data, error } = await supabase.from('feedback_messages')
+        .select('id, category, message, reply_email, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      if (currentUser?.id !== ownerUserId || currentUser?.app_metadata?.role !== 'owner') return;
+
+      ownerFeedbackList.replaceChildren();
+      if (!data.length) {
+        setStatus(ownerFeedbackStatus, 'Abhi koi feedback nahi aaya hai.');
+        return;
+      }
+
+      data.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'owner-feedback-card';
+        const heading = document.createElement('strong');
+        heading.textContent = item.category;
+        const date = document.createElement('time');
+        const timestamp = new Date(item.created_at);
+        date.textContent = Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleString();
+        const messageText = document.createElement('p');
+        messageText.textContent = item.message;
+        card.append(heading, date, messageText);
+        if (item.reply_email) {
+          const replyEmail = document.createElement('p');
+          replyEmail.className = 'owner-feedback-email';
+          replyEmail.textContent = `Reply email: ${item.reply_email}`;
+          card.append(replyEmail);
+        }
+        ownerFeedbackList.append(card);
+      });
+      setStatus(ownerFeedbackStatus, `${data.length} recent feedback message${data.length === 1 ? '' : 's'} loaded.`);
+    } catch (error) {
+      console.error('Could not load owner feedback inbox.', error);
+      setStatus(ownerFeedbackStatus, error.message || 'Feedback inbox load nahi ho saka.', true);
+    } finally {
+      ownerFeedbackRefresh.disabled = false;
+    }
+  }
+
+  ownerFeedbackRefresh.addEventListener('click', loadOwnerFeedback);
 
   if (config.siteActivityEnabled !== true) {
     activityPublicOptIn.disabled = true;
@@ -243,6 +302,10 @@
 
   function updateAccount(session) {
     currentUser = session ? session.user : null;
+    const isOwner = currentUser?.app_metadata?.role === 'owner';
+    ownerFeedbackInbox.hidden = !isOwner;
+    if (isOwner) loadOwnerFeedback();
+    else ownerFeedbackList.replaceChildren();
     if (currentUser) {
       const metadata = currentUser.user_metadata || {};
       const label = metadata.name || metadata.full_name || currentUser.email || currentUser.phone || 'Account';
@@ -535,9 +598,8 @@
       setStatus(
         feedbackStatus,
         result?.email_delivered === false
-          ? 'Aapka feedback save ho gaya hai, lekin email notification abhi nahi bheji ja saki.'
+          ? 'Aapka feedback save ho gaya hai. Owner ise website ke feedback inbox mein dekh sakta hai.'
           : 'Dhanyavaad! Aapka feedback owner ko bhej diya gaya hai.',
-        result?.email_delivered === false
       );
     } catch (error) {
       console.error('Could not submit feedback.', error);

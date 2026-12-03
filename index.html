@@ -53,13 +53,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203-r13">
+  <link rel="stylesheet" href="styles.css?v=20261203-r14">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="config.js?v=20261201-r5"></script>
+  <script src="config.js?v=20261203-r14"></script>
   <script src="ui-preferences.js?v=20261201-r5" defer></script>
-  <script src="auth.js?v=20261203-r13" defer></script>
-  <script src="app.js?v=20261203-r11" defer></script>
+  <script src="auth.js?v=20261203-r14" defer></script>
+  <script src="app.js?v=20261203-r14" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -299,6 +299,14 @@
           </label>
           <button class="secondary-action" id="saveActivityConsent" type="button">Save public-sharing choice</button>
         </div>
+      </div>
+      <div class="owner-feedback-inbox" id="ownerFeedbackInbox" hidden>
+        <div class="owner-feedback-heading">
+          <h3>Owner feedback inbox</h3>
+          <button class="secondary-action" id="ownerFeedbackRefresh" type="button">Refresh inbox</button>
+        </div>
+        <div class="feedback-status" id="ownerFeedbackStatus" aria-live="polite" hidden></div>
+        <div class="owner-feedback-list" id="ownerFeedbackList"></div>
       </div>
       <div class="feedback-status" id="feedbackStatus" aria-live="polite" hidden></div>
       <div class="feedback-status" id="activityStatus" aria-live="polite" hidden></div>

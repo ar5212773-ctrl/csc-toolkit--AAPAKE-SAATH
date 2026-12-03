@@ -34,6 +34,7 @@ let pdfLibPromise = null;
 let pdfJsPromise = null;
 let qrCodePromise = null;
 let generatedDocument = null;
+let currentAccountIsOwner = false;
 
 function iconImageSource(svg, color) {
   const stroke = iconStrokeColors[color] || iconStrokeColors.purple;
@@ -530,8 +531,8 @@ function getToolForm(id) {
   const moreToolForm = getMoreToolForm(id);
   if (moreToolForm) return moreToolForm;
   if (id === 'smart-ai') return `<form class="tool-form" data-action="ai-assistant">
-    <p class="privacy-note">Aapka sawal ChatGPT (OpenAI API) ko Supabase ke zariye bheja jayega; CSC Toolkit sawal save nahi karta. ChatGPT app subscription se API access nahi milta. Password, OTP, PIN ya bank/card details na bhejein; jawab verify karein.</p>
-    <div class="field"><label for="aiPrompt">Aap kya poochna chahte hain?</label><textarea id="aiPrompt" name="prompt" rows="5" minlength="10" maxlength="2000" placeholder="Jaise: Hindi mein ek formal leave application ka draft banao." required></textarea></div>
+    <p class="privacy-note ai-privacy-note" ${currentAccountIsOwner ? 'hidden' : ''}>Aapka sawal ChatGPT (OpenAI API) ko Supabase ke zariye bheja jayega; CSC Toolkit sawal save nahi karta. ChatGPT app subscription se API access nahi milta. Password, OTP, PIN ya bank/card details na bhejein; jawab verify karein.</p>
+    <div class="field"><label for="aiPrompt">Aap kya poochna chahte hain?</label><textarea id="aiPrompt" name="prompt" rows="5" placeholder="Jaise: Hindi mein ek formal leave application ka draft banao." required></textarea></div>
     <div class="field"><label for="aiLanguage">Jawab ki bhasha</label><select id="aiLanguage" name="language">
       <option value="auto" selected>Sawal ki bhasha</option><option value="hi">Hindi</option><option value="en">English</option>
       <option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="mr">मराठी</option>
@@ -639,7 +640,7 @@ function getToolForm(id) {
 }
 
 const toolUsageGuides = new Map([
-  ['smart-ai', ['Apna sawal likhein (kam se kam 10 characters).', 'Jawab ki bhasha chunein ya sawal wali bhasha rehne dein.', 'AI se poochhein; jawab ko verify karein, aur password/OTP/PIN share na karein.']],
+  ['smart-ai', ['Apna sawal likhein.', 'Jawab ki bhasha chunein ya sawal wali bhasha rehne dein.', 'AI se poochhein; jawab ko verify karein, aur password/OTP/PIN share na karein.']],
   ['emi', ['Loan amount, annual interest rate aur loan period bharein.', 'Calculate EMI dabayein.', 'Monthly EMI, total payment aur interest ko result mein dekhein.']],
   ['gst', ['Amount aur GST rate bharein.', 'GST add karna hai ya included amount se nikalna hai, chunein.', 'Calculate GST dabakar breakdown dekhein.']],
   ['age', ['Date of birth select karein.', 'Calculate age dabayein.', 'Umar years, months aur days mein dekhein.']],
@@ -920,9 +921,7 @@ async function requestAiAssistant(form) {
   const formData = new FormData(form);
   const prompt = String(formData.get('prompt') || '').trim();
   const language = String(formData.get('language') || 'auto');
-  if (prompt.length < 10 || prompt.length > 2000) {
-    throw new Error('Apna sawal 10 se 2000 characters ke beech likhein.');
-  }
+  if (!prompt) throw new Error('Apna sawal likhein.');
 
   const auth = window.CSCToolkitAuth;
   const config = window.CSC_TOOLKIT_CONFIG || {};
@@ -2155,12 +2154,20 @@ function initializeFreeAccessPeriod() {
   let authEventVersion = 0;
   window.addEventListener('csc-auth-updated', event => {
     authEventVersion += 1;
+    currentAccountIsOwner = event.detail?.isOwner === true;
+    document.querySelectorAll('.ai-privacy-note').forEach(note => {
+      note.hidden = currentAccountIsOwner;
+    });
     handleAuthUpdate(event.detail?.userId || null, event.detail?.isOwner === true);
   });
   const initialAuthEventVersion = authEventVersion;
   if (window.CSCToolkitAuth?.getCurrentUserAccess) {
     window.CSCToolkitAuth.getCurrentUserAccess()
       .then(access => {
+        currentAccountIsOwner = access.isOwner === true;
+        document.querySelectorAll('.ai-privacy-note').forEach(note => {
+          note.hidden = currentAccountIsOwner;
+        });
         if (authEventVersion === initialAuthEventVersion) {
           handleAuthUpdate(access.userId, access.isOwner);
         }
