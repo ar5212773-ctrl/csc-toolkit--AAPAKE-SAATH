@@ -53,13 +53,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202-r12">
+  <link rel="stylesheet" href="styles.css?v=20261203-r13">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="config.js?v=20261201-r5"></script>
   <script src="ui-preferences.js?v=20261201-r5" defer></script>
-  <script src="auth.js?v=20261201-r12" defer></script>
-  <script src="app.js?v=20261202-r10" defer></script>
+  <script src="auth.js?v=20261203-r13" defer></script>
+  <script src="app.js?v=20261203-r11" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -369,7 +369,7 @@
       <div class="modal-eyebrow">CSC Toolkit account</div>
       <h2 id="authTitle">Welcome back</h2>
       <p class="modal-description" id="authDescription">Apne account me login karein, ya naya account banayein.</p>
-      <div class="auth-tabs" role="tablist" aria-label="Account action">
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Account action">
         <button class="auth-tab active" id="authLoginTab" type="button" role="tab" aria-selected="true">Login</button>
         <button class="auth-tab" id="authSignupTab" type="button" role="tab" aria-selected="false">Create account</button>
       </div>
@@ -378,27 +378,34 @@
           <span>Name</span>
           <input id="authName" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Aapka naam">
         </label>
-        <label class="auth-field">
+        <label class="auth-field" id="authEmailField">
           <span>Email</span>
           <input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
         </label>
-        <label class="auth-field">
+        <label class="auth-field" id="authPasswordField">
           <span>Password</span>
           <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Kam se kam 6 characters">
         </label>
+        <label class="auth-field" id="authPasswordConfirmField" hidden>
+          <span>Confirm new password</span>
+          <input id="authPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="6" placeholder="Naya password dobara likhein">
+        </label>
         <button class="primary-action auth-submit" id="authSubmitButton" type="submit">Login</button>
       </form>
-      <div class="auth-divider"><span>ya</span></div>
-      <button class="google-auth-button" id="googleAuthButton" type="button">
-        <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-2 4.7-4.3 6.1v5.1h7c4.1-3.8 5.9-9 5.9-14.9Z"/>
-          <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.7l-7-5.1c-1.9 1.3-4 2-6.5 2-5 0-9.2-3.4-10.7-8H6.1v5.3C9.5 39.8 16.2 44 24 44Z"/>
-          <path fill="#FBBC05" d="M13.3 28.2a12 12 0 0 1 0-8.4v-5.3H6.1a20 20 0 0 0 0 19Z"/>
-          <path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16.2 4 9.5 8.2 6.1 14.5l7.2 5.3c1.5-4.6 5.7-8 10.7-8Z"/>
-        </svg>
-        Continue with Google
-      </button>
-      <p class="auth-google-note">Google se continue karne par pehli baar login ke samay account automatically create ho sakta hai.</p>
+      <button class="auth-resend" id="authForgotPasswordButton" type="button">Password bhool gaye? Reset karein</button>
+      <div id="authSocialOptions">
+        <div class="auth-divider"><span>ya</span></div>
+        <button class="google-auth-button" id="googleAuthButton" type="button">
+          <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-2 4.7-4.3 6.1v5.1h7c4.1-3.8 5.9-9 5.9-14.9Z"/>
+            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.7l-7-5.1c-1.9 1.3-4 2-6.5 2-5 0-9.2-3.4-10.7-8H6.1v5.3C9.5 39.8 16.2 44 24 44Z"/>
+            <path fill="#FBBC05" d="M13.3 28.2a12 12 0 0 1 0-8.4v-5.3H6.1a20 20 0 0 0 0 19Z"/>
+            <path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16.2 4 9.5 8.2 6.1 14.5l7.2 5.3c1.5-4.6 5.7-8 10.7-8Z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <p class="auth-google-note">Google se continue karne par pehli baar login ke samay account automatically create ho sakta hai.</p>
+      </div>
       <div class="auth-message" id="authMessage" aria-live="polite" hidden></div>
       <button class="auth-resend" id="resendConfirmationButton" type="button" hidden>Confirmation email resend karein</button>
     </section>
