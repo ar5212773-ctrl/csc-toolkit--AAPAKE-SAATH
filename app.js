@@ -954,11 +954,29 @@ async function requestAiAssistant(form) {
   if (typeof result.answer !== 'string' || !result.answer.trim()) {
     throw new Error('AI service did not return an answer. Please try again.');
   }
-  setDocumentResult('CSC AI Assistant response', result.answer.trim());
+  const answer = result.answer.trim();
+  setDocumentResult('CSC AI Assistant response', answer);
   const note = document.createElement('p');
   note.className = 'result-note';
   note.textContent = 'AI can make mistakes. Check important or official information before using it.';
   modalResult.append(note);
+
+  const saveStatus = document.createElement('p');
+  saveStatus.className = 'result-note ai-save-status';
+  saveStatus.textContent = 'Chat ko aapke account mein automatically save kiya ja raha hai...';
+  modalResult.append(saveStatus);
+  try {
+    if (typeof auth.saveAiMessage !== 'function') {
+      throw new Error('Auto-save feature update nahi hua. Page ko hard refresh karke dobara try karein.');
+    }
+    await auth.saveAiMessage({ prompt, answer, language });
+    saveStatus.textContent = '✓ Chat automatically aapke account mein save ho gayi.';
+    saveStatus.classList.add('success');
+  } catch (saveError) {
+    console.error('AI chat auto-save failed.', saveError);
+    saveStatus.textContent = `Chat ka jawab mil gaya, lekin save nahi hua: ${saveError.message || 'Dobara login karke try karein.'}`;
+    saveStatus.classList.add('error');
+  }
 }
 
 function photoDimensions(preset) {
