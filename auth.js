@@ -265,7 +265,7 @@
     async saveAiMessage({ prompt, answer, language = 'auto' }) {
       if (!supabase) throw new Error('Supabase database is not configured.');
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      if (error = sessionError) throw error;
+      if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) throw new Error('AI message save karne ke liye pehle login karein.');
       const cleanPrompt = String(prompt || '').trim();
