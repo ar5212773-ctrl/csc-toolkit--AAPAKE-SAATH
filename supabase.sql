@@ -76,6 +76,13 @@ create index if not exists feedback_messages_user_created_at_idx
 
 alter table public.feedback_messages enable row level security;
 
+-- Authenticated users may submit feedback only for their own account.
+drop policy if exists "Users can submit own feedback" on public.feedback_messages;
+create policy "Users can submit own feedback"
+  on public.feedback_messages for insert to authenticated
+  with check (auth.uid() = user_id);
+grant insert on public.feedback_messages to authenticated;
+
 create or replace function public.save_user_activity_consent(
   p_user_id uuid,
   p_share_account_email boolean,
