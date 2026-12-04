@@ -146,3 +146,89 @@ create policy "Owners can read feedback messages"
   on public.feedback_messages for select to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
 grant select on public.feedback_messages to authenticated;
+
+
+-- Server-managed 30-day trial period used by the AI assistant.
+create table if not exists public.user_trial_periods (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  started_at timestamptz not null default now()
+);
+alter table public.user_trial_periods enable row level security;
+revoke all on public.user_trial_periods from anon, authenticated;
+grant select, insert, update, delete on public.user_trial_periods to service_role;
+
+-- The browser asks for the trial start time after login. The database owns the
+-- timestamp; client-provided values are deliberately ignored.
+create or replace function public.get_or_create_trial_start(p_started_at timestamptz default null)
+returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_started_at timestamptz;
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+  insert into public.user_trial_periods (user_id, started_at)
+  values (v_user_id, now())
+  on conflict (user_id) do nothing;
+  select started_at into v_started_at
+  from public.user_trial_periods
+  where user_id = v_user_id;
+  return v_started_at;
+end;
+$$;
+revoke all on function public.get_or_create_trial_start(timestamptz) from public, anon;
+grant execute on function public.get_or_create_trial_start(timestamptz) to authenticated;
+
+-- AI request accounting. Only the Edge Function service role can consume quota.
+create table if not exists public.ai_usage_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists ai_usage_events_user_created_idx
+  on public.ai_usage_events (user_id, created_at desc);
+alter table public.ai_usage_events enable row level security;
+revoke all on public.ai_usage_events from anon, authenticated;
+grant select, insert, delete on public.ai_usage_events to service_role;
+
+create or replace function public.consume_ai_usage(p_user_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_now timestamptz := now();
+  v_minute_count integer;
+  v_day_count integer;
+begin
+  if p_user_id is null then
+    return false;
+  end if;
+
+  -- Serialize requests per user so simultaneous requests cannot bypass limits.
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
+
+  select count(*) filter (where created_at >= v_now - interval '1 minute'),
+         count(*) filter (where created_at >= date_trunc('day', v_now))
+    into v_minute_count, v_day_count
+  from public.ai_usage_events
+  where user_id = p_user_id
+    and created_at >= date_trunc('day', v_now);
+
+  if v_minute_count >= 5 or v_day_count >= 30 then
+    return false;
+  end if;
+
+  insert into public.ai_usage_events (user_id, created_at)
+  values (p_user_id, v_now);
+  return true;
+end;
+$$;
+revoke all on function public.consume_ai_usage(uuid) from public, anon, authenticated;
+grant execute on function public.consume_ai_usage(uuid) to service_role;
