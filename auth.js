@@ -624,30 +624,25 @@
     feedbackSubmit.disabled = true;
     feedbackSubmit.textContent = 'Bheja ja raha hai...';
     try {
-      const token = await getAccessToken();
-      const response = await fetch(`${config.supabaseUrl}/functions/v1/site-feedback`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          category,
-          message,
-          include_account_email: document.getElementById('feedbackIncludeEmail').checked
-        })
+      const includeEmail = document.getElementById('feedbackIncludeEmail').checked;
+      const { error: insertError } = await supabase.from('feedback_messages').insert({
+        user_id: currentUser.id,
+        category,
+        message,
+        reply_email: includeEmail ? currentUser.email || null : null
       });
-      const result = await response.json().catch(() => null);
-      if (!response.ok) {
-        const errorMessage = response.status === 404
-          ? 'Feedback server deploy nahi hua hai. Website owner ko site-feedback Edge Function deploy karna hoga.'
-          : result?.error || await responseError(response);
-        throw new Error(errorMessage);
+      if (insertError) {
+        console.error('Feedback database insert failed.', insertError);
+        if (insertError.code === '42501' || /row-level security|permission denied/i.test(insertError.message || '')) {
+          throw new Error('Supabase permission blocked feedback. Dashboard SQL Editor mein latest supabase.sql dobara run karein.');
+        }
+        if (insertError.code === '42P01') {
+          throw new Error('feedback_messages table nahi mili. Supabase Dashboard mein latest supabase.sql run karein.');
+        }
+        throw new Error(insertError.message || 'Feedback save nahi ho paya.');
       }
       feedbackForm.reset();
-      setStatus(
-        feedbackStatus,
-        result?.email_delivered === false
-          ? 'Aapka feedback save ho gaya hai. Owner ise website ke feedback inbox mein dekh sakta hai.'
-          : 'Dhanyavaad! Aapka feedback owner ko bhej diya gaya hai.',
-      );
+      setStatus(feedbackStatus, '✓ Aapka feedback Supabase mein save ho gaya hai. Owner ise feedback inbox mein dekh sakta hai.');
     } catch (error) {
       console.error('Could not submit feedback.', error);
       setStatus(feedbackStatus, error.message || 'Feedback bheja nahi ja saka. Dobara try karein.', true);
