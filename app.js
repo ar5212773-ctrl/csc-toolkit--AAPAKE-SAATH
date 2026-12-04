@@ -954,11 +954,40 @@ async function requestAiAssistant(form) {
   if (typeof result.answer !== 'string' || !result.answer.trim()) {
     throw new Error('AI service did not return an answer. Please try again.');
   }
-  setDocumentResult('CSC AI Assistant response', result.answer.trim());
+  const answer = result.answer.trim();
+  setDocumentResult('CSC AI Assistant response', answer);
   const note = document.createElement('p');
   note.className = 'result-note';
   note.textContent = 'AI can make mistakes. Check important or official information before using it.';
   modalResult.append(note);
+
+  const saveButton = document.createElement('button');
+  saveButton.className = 'secondary-action';
+  saveButton.type = 'button';
+  saveButton.textContent = 'Save this AI message';
+  const saveStatus = document.createElement('span');
+  saveStatus.className = 'result-note';
+  saveStatus.setAttribute('role', 'status');
+  saveButton.addEventListener('click', async () => {
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving...';
+    try {
+      if (typeof auth.saveAiMessage !== 'function') {
+        throw new Error('Save feature update load nahi hua. Page refresh karke dobara try karein.');
+      }
+      await auth.saveAiMessage({ prompt, answer, language });
+      saveButton.textContent = 'Saved to your account';
+      saveStatus.textContent = 'Yeh message aapke account mein private save ho gaya hai.';
+    } catch (error) {
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save this AI message';
+      saveStatus.textContent = error.message || 'Message save nahi ho saka.';
+    }
+  });
+  const saveRow = document.createElement('div');
+  saveRow.className = 'action-row';
+  saveRow.append(saveButton);
+  modalResult.append(saveRow, saveStatus);
 }
 
 function photoDimensions(preset) {
