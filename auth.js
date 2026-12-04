@@ -262,6 +262,42 @@
     trackToolUsage,
     hasActiveSubscription,
     getAccessToken,
+    async saveAiMessage({ prompt, answer, language = 'auto' }) {
+      if (!supabase) throw new Error('Supabase database is not configured.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (error = sessionError) throw error;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error('AI message save karne ke liye pehle login karein.');
+      const cleanPrompt = String(prompt || '').trim();
+      const cleanAnswer = String(answer || '').trim();
+      if (!cleanPrompt || !cleanAnswer) throw new Error('Save karne ke liye question aur answer dono zaroori hain.');
+      const { data, error } = await supabase.from('ai_saved_messages').insert({
+        user_id: user.id, prompt: cleanPrompt.slice(0, 2000),
+        answer: cleanAnswer.slice(0, 8000), language: String(language || 'auto').slice(0, 12)
+      }).select('id').single();
+      if (error) throw error;
+      return data;
+    },
+    async getSavedAiMessages(limit = 30) {
+      if (!supabase) throw new Error('Supabase database is not configured.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session?.user) throw new Error('Saved messages dekhne ke liye login karein.');
+      const { data, error } = await supabase.from('ai_saved_messages')
+        .select('id, prompt, answer, language, created_at')
+        .order('created_at', { ascending: false })
+        .limit(Math.min(Math.max(Number(limit) || 30, 1), 100));
+      if (error) throw error;
+      return data || [];
+    },
+    async deleteSavedAiMessage(id) {
+      if (!supabase) throw new Error('Supabase database is not configured.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session?.user) throw new Error('Saved message delete karne ke liye login karein.');
+      const { error } = await supabase.from('ai_saved_messages').delete().eq('id', id);
+      if (error) throw error;
+    },
     async isAuthenticated() {
       if (!supabase) return false;
       const { data, error } = await supabase.auth.getSession();
