@@ -574,3 +574,15 @@ html[data-theme="dark"] .tool-hint { color: #aab6ca; }
 html[data-theme="dark"] .tool-card-bottom,
 html[data-theme="dark"] .service-card-top,
 html[data-theme="dark"] .footer-bottom { border-color: #2b374b; }
+
+
+/* AI automatic-save status and private saved-chat history */
+.ai-save-status { display:block; margin-top:10px; }
+.ai-save-status.success { color:#23835b; }
+.ai-save-status.error, .ai-saved-history .error { color:#c34b55; }
+.ai-saved-history { display:grid; gap:10px; margin-top:12px; }
+.ai-saved-card { display:grid; gap:8px; padding:14px; border:1px solid #e5e9f0; border-radius:10px; background:#fff; }
+.ai-saved-card strong { color:#35405a; font-size:12px; }
+.ai-saved-card p { margin:0; color:#5e6a80; font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.ai-saved-card time { color:#8993a5; font-size:10px; }
+.ai-saved-card button { justify-self:start; }
