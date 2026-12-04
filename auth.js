@@ -177,7 +177,9 @@
   if (config.siteActivityEnabled !== true) {
     activityPublicOptIn.disabled = true;
     saveActivityConsentButton.disabled = true;
-    setStatus(activityStatus, 'Public activity sharing abhi unavailable hai; service setup ke baad ise enable kiya jayega.', true);
+    const activitySettings = document.querySelector('.activity-settings');
+    if (activitySettings) activitySettings.hidden = true;
+    activityStatus.hidden = true;
   }
   if (config.feedbackEnabled !== true) {
     feedbackSubmit.disabled = true;
@@ -262,6 +264,51 @@
     trackToolUsage,
     hasActiveSubscription,
     getAccessToken,
+    async saveAiMessage({ prompt, answer, language = 'auto' } = {}) {
+      if (!supabase) throw new Error('Supabase authentication configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Auto-save ke liye pehle account mein login karein.');
+      const cleanPrompt = String(prompt || '').trim();
+      const cleanAnswer = String(answer || '').trim();
+      if (!cleanPrompt || cleanPrompt.length > 2000) throw new Error('Sawal 1 se 2000 characters ke beech hona chahiye.');
+      if (!cleanAnswer || cleanAnswer.length > 8000) throw new Error('AI jawab save limit (8000 characters) se bada hai.');
+      const { error } = await supabase.from('ai_saved_messages').insert({
+        user_id: userId, prompt: cleanPrompt, answer: cleanAnswer,
+        language: String(language || 'auto').slice(0, 20)
+      });
+      if (error) {
+        if (error.code === '42P01' || /ai_saved_messages/i.test(error.message || '')) {
+          throw new Error('Saved chats ki database table nahi mili. Supabase mein latest supabase.sql dobara run karein.');
+        }
+        throw error;
+      }
+      return true;
+    },
+    async getSavedAiMessages(limit = 30) {
+      if (!supabase) throw new Error('Supabase authentication configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Saved chats dekhne ke liye login karein.');
+      const { data, error } = await supabase.from('ai_saved_messages')
+        .select('id, prompt, answer, language, created_at')
+        .eq('user_id', userId).order('created_at', { ascending: false })
+        .limit(Math.min(100, Math.max(1, Number(limit) || 30)));
+      if (error) throw error;
+      return data || [];
+    },
+    async deleteSavedAiMessage(id) {
+      if (!supabase) throw new Error('Supabase authentication configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Saved chat delete karne ke liye login karein.');
+      const { error } = await supabase.from('ai_saved_messages').delete().eq('id', id).eq('user_id', userId);
+      if (error) throw error;
+      return true;
+    },
     async isAuthenticated() {
       if (!supabase) return false;
       const { data, error } = await supabase.auth.getSession();
