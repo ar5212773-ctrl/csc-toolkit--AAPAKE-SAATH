@@ -961,33 +961,90 @@ async function requestAiAssistant(form) {
   note.textContent = 'AI can make mistakes. Check important or official information before using it.';
   modalResult.append(note);
 
-  const saveButton = document.createElement('button');
-  saveButton.className = 'secondary-action';
-  saveButton.type = 'button';
-  saveButton.textContent = 'Save this AI message';
   const saveStatus = document.createElement('span');
-  saveStatus.className = 'result-note';
+  saveStatus.className = 'result-note ai-save-status';
   saveStatus.setAttribute('role', 'status');
-  saveButton.addEventListener('click', async () => {
-    saveButton.disabled = true;
-    saveButton.textContent = 'Saving...';
+  saveStatus.textContent = 'Aapka jawab account mein automatically save ho raha hai...';
+  modalResult.append(saveStatus);
+
+  // Save each successful AI response automatically, without asking the user to click.
+  try {
+    if (typeof auth.saveAiMessage !== 'function') {
+      throw new Error('Save feature load nahi hua. Page refresh karke dobara try karein.');
+    }
+    await auth.saveAiMessage({ prompt, answer, language });
+    saveStatus.textContent = '✓ Chat automatically saved to your account.';
+    saveStatus.classList.add('success');
+  } catch (error) {
+    console.error('Could not auto-save AI message.', error);
+    saveStatus.textContent = `Auto-save nahi ho saka: ${error.message || 'Dobara login karke try karein.'}`;
+    saveStatus.classList.add('error');
+  }
+
+  const historyButton = document.createElement('button');
+  historyButton.className = 'secondary-action';
+  historyButton.type = 'button';
+  historyButton.textContent = 'View saved AI chats';
+  const historyPanel = document.createElement('div');
+  historyPanel.className = 'ai-saved-history';
+  historyPanel.hidden = true;
+  historyButton.addEventListener('click', async () => {
+    historyPanel.hidden = !historyPanel.hidden;
+    if (historyPanel.hidden) return;
+    historyPanel.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'result-note';
+    loading.textContent = 'Saved chats load ho rahe hain...';
+    historyPanel.append(loading);
     try {
-      if (typeof auth.saveAiMessage !== 'function') {
-        throw new Error('Save feature update load nahi hua. Page refresh karke dobara try karein.');
+      if (typeof auth.getSavedAiMessages !== 'function') throw new Error('Saved chat history service available nahi hai.');
+      const saved = await auth.getSavedAiMessages(50);
+      historyPanel.replaceChildren();
+      if (!saved.length) {
+        const empty = document.createElement('p');
+        empty.className = 'result-note';
+        empty.textContent = 'Abhi koi saved AI chat nahi hai.';
+        historyPanel.append(empty);
+        return;
       }
-      await auth.saveAiMessage({ prompt, answer, language });
-      saveButton.textContent = 'Saved to your account';
-      saveStatus.textContent = 'Yeh message aapke account mein private save ho gaya hai.';
+      saved.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'ai-saved-card';
+        const question = document.createElement('strong');
+        question.textContent = item.prompt;
+        const responseText = document.createElement('p');
+        responseText.textContent = item.answer;
+        const date = document.createElement('time');
+        date.textContent = new Date(item.created_at).toLocaleString();
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'secondary-action';
+        remove.textContent = 'Delete';
+        remove.addEventListener('click', async () => {
+          remove.disabled = true;
+          try {
+            await auth.deleteSavedAiMessage(item.id);
+            card.remove();
+          } catch (error) {
+            remove.disabled = false;
+            window.alert(error.message || 'Saved chat delete nahi hui.');
+          }
+        });
+        card.append(question, responseText, date, remove);
+        historyPanel.append(card);
+      });
     } catch (error) {
-      saveButton.disabled = false;
-      saveButton.textContent = 'Save this AI message';
-      saveStatus.textContent = error.message || 'Message save nahi ho saka.';
+      historyPanel.replaceChildren();
+      const errorText = document.createElement('p');
+      errorText.className = 'result-note error';
+      errorText.textContent = error.message || 'Saved chats load nahi ho paaye.';
+      historyPanel.append(errorText);
     }
   });
-  const saveRow = document.createElement('div');
-  saveRow.className = 'action-row';
-  saveRow.append(saveButton);
-  modalResult.append(saveRow, saveStatus);
+  const historyRow = document.createElement('div');
+  historyRow.className = 'action-row';
+  historyRow.append(historyButton);
+  modalResult.append(historyRow, historyPanel);
 }
 
 function photoDimensions(preset) {
