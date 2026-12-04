@@ -352,6 +352,7 @@ footer { max-width: 1200px; margin: 0 auto; padding: 0 2px; color: #a1a9b7; font
 .feedback-section { padding: 46px 2px 32px; border-bottom: 1px solid #e9edf3; }
 .feedback-intro { margin: 7px 0 0; color: #8993a5; font-size: 11px; }
 .feedback-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; margin-top: 20px; }
+.activity-settings[hidden] { display: none !important; }
 .feedback-form, .activity-settings { display: grid; align-content: start; gap: 12px; padding: 20px; border: 1px solid #e9edf3; border-radius: 13px; background: #fff; }
 .owner-feedback-inbox { margin-top: 20px; padding: 20px; border: 1px solid #e9edf3; border-radius: 13px; background: #fff; }
 .owner-feedback-inbox[hidden] { display: none; }
