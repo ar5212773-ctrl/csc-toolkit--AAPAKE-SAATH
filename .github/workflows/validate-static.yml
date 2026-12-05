@@ -28,4 +28,7 @@ jobs:
           test -f engagement.css
           test -f batch-tools.js
           test -f batch-tools.css
-          test -f supabase/migrations/20261205150000_user_engagement.sql
+          test -f supabase/migrations/20261205092333_user_engagement_feature_requests.sql
+          test -f supabase/migrations/20261205092343_feature_vote_ownership_reads.sql
+          test -f supabase/migrations/20261205092609_restrict_feature_request_insert_columns.sql
+          test -f supabase/migrations/20261205092625_limit_feature_request_public_columns.sql
