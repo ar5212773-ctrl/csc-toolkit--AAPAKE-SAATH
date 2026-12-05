@@ -88,3 +88,54 @@ button, input, select, textarea { max-width: 100%; }
 @media (hover: none) {
   .template-grid button:hover { transform: none; }
 }
+
+
+/* Additional narrow-screen hardening */
+:where(main, header, footer, section, article, nav, form, .tool-layout, .tool-results) {
+  min-width: 0;
+}
+:where(p, h1, h2, h3, label, a, button, small, strong) {
+  overflow-wrap: anywhere;
+}
+.tool-card, .service-card, .converter-card, .more-tool-card,
+.engagement-panel, .engagement-stats article, .template-grid button {
+  min-width: 0;
+}
+.tool-modal, .auth-modal, .modal-content {
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+}
+.tool-modal img, .tool-modal canvas, .tool-modal video,
+.auth-modal img, .batch-image-preview img {
+  max-width: 100%;
+  height: auto;
+}
+.table-wrap, .table-responsive, pre, code {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 640px) {
+  .topbar { gap: 6px; }
+  .brand-mark { flex: 0 0 29px; }
+  .header-actions { flex: 0 1 auto; }
+  .account-button { white-space: nowrap; }
+  .trial-banner { position: relative; top: auto; }
+  .hero-art { width: 100%; }
+  .search-wrap { min-height: 50px; }
+  .search-wrap > button { flex: 0 0 auto; }
+  .section-heading > div { max-width: 100%; }
+  .service-search { max-width: 100%; }
+  .service-categories { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .feature-request-item { flex-wrap: wrap; }
+  .feature-request-item > div { flex: 1 1 180px; }
+  .vote-button { flex: 0 0 auto; }
+  .batch-live-result { font-size: clamp(16px, 5vw, 22px); overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  .brand-name { font-size: 14px; }
+  .brand { gap: 5px; }
+  .saved-button { padding: 7px 6px; }
+  .account-button { min-height: 34px; padding: 0 7px; font-size: 10px; }
+  .menu-toggle { width: 33px; height: 33px; }
+  .tool-card, .service-card, .converter-card, .more-tool-card { padding: 10px; }
+}
