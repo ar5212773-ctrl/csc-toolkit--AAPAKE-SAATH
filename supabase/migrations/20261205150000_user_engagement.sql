@@ -15,7 +15,8 @@ create index if not exists feature_requests_vote_count_idx on public.feature_req
 alter table public.feature_requests enable row level security;
 revoke all on table public.feature_requests from anon, authenticated;
 grant select on table public.feature_requests to anon, authenticated;
-grant insert on table public.feature_requests to authenticated;
+revoke insert on table public.feature_requests from authenticated;
+grant insert (user_id, title, description, category) on table public.feature_requests to authenticated;
 drop policy if exists "Feature requests are publicly readable" on public.feature_requests;
 create policy "Feature requests are publicly readable" on public.feature_requests for select to anon, authenticated using (true);
 drop policy if exists "Users submit their own feature requests" on public.feature_requests;
@@ -28,7 +29,9 @@ create table if not exists public.feature_request_votes (
 );
 alter table public.feature_request_votes enable row level security;
 revoke all on table public.feature_request_votes from anon, authenticated;
-grant select, insert, delete on table public.feature_request_votes to authenticated;
+grant select, delete on table public.feature_request_votes to authenticated;
+revoke insert on table public.feature_request_votes from authenticated;
+grant insert (request_id, user_id) on table public.feature_request_votes to authenticated;
 drop policy if exists "Users can read their own feature votes" on public.feature_request_votes;
 create policy "Users can read their own feature votes" on public.feature_request_votes for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users add their own feature votes" on public.feature_request_votes;
