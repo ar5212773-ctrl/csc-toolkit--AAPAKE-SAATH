@@ -33,6 +33,10 @@ jobs:
         with:
           gradle-version: "8.13"
 
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        continue-on-error: true
+
       - name: Install Android 36 SDK
         run: |
           yes | sdkmanager --licenses
