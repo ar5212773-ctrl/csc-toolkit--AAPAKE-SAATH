@@ -27,8 +27,9 @@
     if (data.history.length >= 1) addAchievement('first-tool', 'First tool');
     if (data.history.length >= 5) addAchievement('five-tools', 'Explorer');
     if (data.history.length >= 10) addAchievement('ten-tools', 'Power user');
-    if (data.days.length >= 3) addAchievement('three-days', '3-day streak');
-    if (data.days.length >= 7) addAchievement('seven-days', '7 active days');
+    const streak = currentStreak();
+    if (streak >= 3) addAchievement('three-days', '3-day streak');
+    if (streak >= 7) addAchievement('seven-days', '7-day streak');
     save(); renderDashboard();
   }
   function favorites() { try { const v=JSON.parse(localStorage.getItem(FAV_KEY)||'[]'); return Array.isArray(v)?v:[]; } catch { return []; } }
