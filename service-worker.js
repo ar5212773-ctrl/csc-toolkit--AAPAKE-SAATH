@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v12';
+const CACHE_NAME = 'csc-toolkit-shell-v13';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
@@ -26,7 +26,7 @@ const APP_SHELL = [
   './privacy-consent.js?v=20261205-r1',
   './ads-config.js?v=20261205-r1',
   './ads-loader.js?v=20261205-r1',
-  './pwa.js?v=20261205-update-r1',
+  './pwa.js?v=20261205-update-r2',
   './manifest.json',
   './favicon.png',
   './favicon.svg'
@@ -40,10 +40,8 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
       .catch(error => {
         console.warn('CSC Toolkit: app shell cache was partially skipped.', error);
-        return self.skipWaiting();
       })
   );
 });
