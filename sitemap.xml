@@ -2,5 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/contact.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/privacy-policy.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/disclaimer.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
   </url>
 </urlset>
