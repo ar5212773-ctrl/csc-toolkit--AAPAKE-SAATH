@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "CSC Toolkit — Everyday Digital Tools",
+  "name": "Adarsh Enterprises CSC Toolkit",
   "short_name": "Adarsh CSC",
-  "description": "Calculators, document tools, PDF and photo converters for everyday digital work.",
+  "description": "Online tools for CSC VLEs, cyber cafes, documents, photos, PDFs, AI and business workflows.",
   "lang": "hi",
   "start_url": "./",
   "scope": "./",
