@@ -14,7 +14,8 @@ create index if not exists feature_requests_created_at_idx on public.feature_req
 create index if not exists feature_requests_vote_count_idx on public.feature_requests(vote_count desc, created_at desc);
 alter table public.feature_requests enable row level security;
 revoke all on table public.feature_requests from anon, authenticated;
-grant select on table public.feature_requests to anon, authenticated;
+revoke select on table public.feature_requests from anon, authenticated;
+grant select (id, title, description, category, status, vote_count, created_at) on table public.feature_requests to anon, authenticated;
 revoke insert on table public.feature_requests from authenticated;
 grant insert (user_id, title, description, category) on table public.feature_requests to authenticated;
 drop policy if exists "Feature requests are publicly readable" on public.feature_requests;
@@ -29,7 +30,9 @@ create table if not exists public.feature_request_votes (
 );
 alter table public.feature_request_votes enable row level security;
 revoke all on table public.feature_request_votes from anon, authenticated;
-grant select, delete on table public.feature_request_votes to authenticated;
+grant delete on table public.feature_request_votes to authenticated;
+revoke select on table public.feature_request_votes from authenticated;
+grant select (request_id) on table public.feature_request_votes to authenticated;
 revoke insert on table public.feature_request_votes from authenticated;
 grant insert (request_id, user_id) on table public.feature_request_votes to authenticated;
 drop policy if exists "Users can read their own feature votes" on public.feature_request_votes;
