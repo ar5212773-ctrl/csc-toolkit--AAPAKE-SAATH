@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v11';
+const CACHE_NAME = 'csc-toolkit-shell-v12';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
@@ -20,12 +20,12 @@ const APP_SHELL = [
   './engagement.css?v=20261205-r1',
   './batch-tools.css?v=20261205-r1',
   './passport-photo-tools.css?v=20261205-r1',
-  './ai-inputs.css?v=20261205-r1',
+  './ai-inputs.css?v=20261205-r1',\n  './pwa-update.css?v=20261205-r1',
   './responsive.css?v=20261205-r2',
   './privacy-consent.js?v=20261205-r1',
   './ads-config.js?v=20261205-r1',
   './ads-loader.js?v=20261205-r1',
-  './pwa.js?v=20261205-r1',
+  './pwa.js?v=20261205-update-r1',
   './manifest.json',
   './favicon.png',
   './favicon.svg'
