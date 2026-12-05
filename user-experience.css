@@ -9,6 +9,10 @@
 .ux-quick-panel a span:first-child{width:24px;text-align:center}
 .ux-tour-launch{width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#6853e8;color:white;font-weight:700}
 .ux-tour-card{position:fixed;z-index:10002;left:50%;bottom:24px;transform:translateX(-50%);width:min(440px,calc(100vw - 28px));padding:20px;border:1px solid rgba(104,83,232,.2);border-radius:18px;background:var(--surface,#fff);color:var(--ink,#17233c);box-shadow:0 18px 55px rgba(16,24,40,.24)}
+/* Keep guided-tour copy readable in both light and dark site themes. */
+.ux-tour-card,.ux-tour-card h2,.ux-tour-card p{color:#111827!important}
+.ux-tour-card{background:#fff!important}
+.ux-tour-card .ux-tour-skip{color:#111827!important;background:#fff}
 .ux-tour-count{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6853e8}
 .ux-tour-card h2{margin:8px 0;font-size:19px;line-height:1.25}
 .ux-tour-card p{margin:0;color:var(--muted,#78839a);font-size:14px;line-height:1.55}
