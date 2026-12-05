@@ -1,0 +1,83 @@
+'use strict';
+
+const CACHE_NAME = 'csc-toolkit-shell-v1';
+const OFFLINE_URL = './offline.html';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './offline.html',
+  './styles.css?v=20261205-r17',
+  './config.js?v=20261203-r14',
+  './ui-preferences.js?v=20261201-r5',
+  './auth.js?v=20261203-r14',
+  './app.js?v=20261203-r14',
+  './feature-tools.js?v=20261205-r2',
+  './privacy-consent.js?v=20261205-r1',
+  './ads-config.js?v=20261205-r1',
+  './ads-loader.js?v=20261205-r1',
+  './pwa.js?v=20261205-r1',
+  './manifest.json',
+  './favicon.png',
+  './favicon.svg'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+      .catch(error => {
+        console.warn('CSC Toolkit: app shell cache was partially skipped.', error);
+        return self.skipWaiting();
+      })
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith('csc-toolkit-') && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cachedPage = await caches.match(request);
+          return cachedPage || await caches.match(OFFLINE_URL);
+        })
+    );
+    return;
+  }
+
+  if (['script', 'style', 'image', 'font'].includes(request.destination) || url.pathname.endsWith('.json')) {
+    event.respondWith(
+      caches.match(request).then(cached => {
+        const networkUpdate = fetch(request).then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || networkUpdate;
+      })
+    );
+  }
+});
