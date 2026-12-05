@@ -5,6 +5,28 @@
   if (!installButton) return;
 
   let installPrompt = null;
+  let waitingWorker = null;
+  let refreshing = false;
+
+  function showUpdateNotice() {
+    let notice = document.getElementById('pwaUpdateNotice');
+    if (!notice) {
+      notice = document.createElement('aside');
+      notice.id = 'pwaUpdateNotice';
+      notice.className = 'pwa-update-notice';
+      notice.setAttribute('role', 'status');
+      notice.innerHTML = '<div class="pwa-update-copy"><strong>Adarsh CSC Toolkit update available</strong><span>New features aur improvements ready hain.</span><details><summary>What’s new?</summary><p>Latest tools, AI improvements, performance aur security updates.</p></details></div><button type="button" id="pwaUpdateNow">Update now</button><button type="button" class="pwa-update-dismiss" id="pwaUpdateLater" aria-label="Remind me later">Later</button>';
+      document.body.appendChild(notice);
+      notice.querySelector('#pwaUpdateNow').addEventListener('click', () => {
+        if (!waitingWorker) return;
+        notice.querySelector('#pwaUpdateNow').disabled = true;
+        notice.querySelector('#pwaUpdateNow').textContent = 'Updating…';
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      });
+      notice.querySelector('#pwaUpdateLater').addEventListener('click', () => { notice.hidden = true; });
+    }
+    notice.hidden = false;
+  }
   const isStandalone = () =>
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
@@ -17,6 +39,25 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js', { scope: './' })
         .then(registration => {
+          if (registration.waiting && navigator.serviceWorker.controller) {
+            waitingWorker = registration.waiting;
+            showUpdateNotice();
+          }
+          registration.addEventListener('updatefound', () => {
+            const installing = registration.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', () => {
+              if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                waitingWorker = registration.waiting;
+                if (waitingWorker) showUpdateNotice();
+              }
+            });
+          });
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+          });
           registration.update().catch(() => {});
         })
         .catch(error => console.warn('CSC Toolkit offline support could not be enabled:', error));
