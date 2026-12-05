@@ -2092,6 +2092,7 @@ function initializeFreeAccessPeriod() {
   let freeAccessGranted = false;
   let expiryCheckStarted = false;
   let accessCheckInProgress = false;
+  let freeAccessTimerInterval = null;
 
   function unlockWebsite() {
     expiredScreen.hidden = true;
@@ -2120,6 +2121,7 @@ function initializeFreeAccessPeriod() {
 
   function reopenWebsite() {
     freeAccessGranted = true;
+    if (freeAccessTimerInterval !== null) { window.clearInterval(freeAccessTimerInterval); freeAccessTimerInterval = null; }
     unlockWebsite();
     timer.hidden = true;
     bannerTitle.textContent = 'Premium access active';
@@ -2167,6 +2169,7 @@ function initializeFreeAccessPeriod() {
   window.addEventListener('csc-subscription-updated', checkSubscriptionAccess);
   async function handleAuthUpdate(userId, isOwner = false) {
     if (!userId) {
+      if (freeAccessTimerInterval !== null) { window.clearInterval(freeAccessTimerInterval); freeAccessTimerInterval = null; }
       activeUserId = null;
       startedAt = null;
       trialLoadPendingUserId = null;
@@ -2179,6 +2182,7 @@ function initializeFreeAccessPeriod() {
     }
 
     if (isOwner) {
+      if (freeAccessTimerInterval !== null) { window.clearInterval(freeAccessTimerInterval); freeAccessTimerInterval = null; }
       activeUserId = userId;
       startedAt = null;
       trialLoadPendingUserId = null;
@@ -2223,6 +2227,7 @@ function initializeFreeAccessPeriod() {
       }
       timer.hidden = false;
       updateFreeAccess();
+      if (freeAccessTimerInterval === null && !freeAccessGranted) freeAccessTimerInterval = window.setInterval(updateFreeAccess, 1000);
       if (!expiredScreen.hidden && startedAt + duration > Date.now()) unlockWebsite();
       if (!expiredScreen.hidden) checkSubscriptionAccess();
     } catch (error) {
@@ -2289,7 +2294,6 @@ function initializeFreeAccessPeriod() {
     bannerDescription.textContent = 'Aapke pehle login se 30 din ka free access.';
   }
 
-  window.setInterval(updateFreeAccess, 1000);
   window.addEventListener('focus', updateFreeAccess);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateFreeAccess();
