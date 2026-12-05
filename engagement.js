@@ -9,7 +9,16 @@
   const escape = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today = () => new Date().toISOString().slice(0, 10);
   const addAchievement = (id, label) => { if (!data.achievements.includes(id)) data.achievements.push(id); };
-  function currentStreak() {\n    const days = [...new Set(data.days)].sort().reverse();\n    if (!days.length) return 0;\n    const cursor = new Date(today() + 'T12:00:00');\n    if (days[0] !== today()) cursor.setDate(cursor.getDate() - 1);\n    let streak = 0;\n    for (const day of days) { const expected = cursor.toISOString().slice(0,10); if (day !== expected) break; streak++; cursor.setDate(cursor.getDate() - 1); }\n    return streak;\n  }\n  function recordTool(id, name) {
+  function currentStreak() {
+    const days = [...new Set(data.days)].sort().reverse();
+    if (!days.length) return 0;
+    const cursor = new Date(today() + 'T12:00:00');
+    if (days[0] !== today()) cursor.setDate(cursor.getDate() - 1);
+    let streak = 0;
+    for (const day of days) { const expected = cursor.toISOString().slice(0,10); if (day !== expected) break; streak++; cursor.setDate(cursor.getDate() - 1); }
+    return streak;
+  }
+  function recordTool(id, name) {
     if (!id || !name) return;
     data.history = [{ id, name, at: Date.now() }, ...data.history.filter(x => x.id !== id)].slice(0, 20);
     if (!data.days.includes(today())) data.days.push(today());
