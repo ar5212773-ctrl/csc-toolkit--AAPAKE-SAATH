@@ -232,9 +232,15 @@
     if (!supabase) throw new Error('Supabase authentication is not configured.');
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
-    const token = data.session?.access_token;
-    if (!token) throw new Error('Pehle apne account me login karein.');
-    return token;
+    let session = data.session;
+    if (!session) throw new Error('Pehle apne account me login karein.');
+    if (!session.access_token || (session.expires_at && session.expires_at * 1000 <= Date.now() + 60000)) {
+      const refreshed = await supabase.auth.refreshSession();
+      if (refreshed.error) throw refreshed.error;
+      session = refreshed.data.session;
+    }
+    if (!session?.access_token) throw new Error('Login session refresh nahi ho saka. Dobara login karein.');
+    return session.access_token;
   }
 
   async function responseError(response) {
