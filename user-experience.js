@@ -110,7 +110,7 @@
       const copy = make('div');
       copy.append(make('strong', {}, 'Kuch sahi se load nahi hua'), make('p', {}, 'Internet connection check karein aur dobara try karein. Agar dikkat bani rahe, Feedback section se humein batayein.'));
       const close = make('button', { type: 'button', 'aria-label': 'Close message' }, '×');
-      close.addEventListener('click', () => errorToast.remove());
+      close.addEventListener('click', () => { errorToast.remove(); errorToast = null; clearTimeout(errorTimer); });
       errorToast.append(copy, close);
       document.body.append(errorToast);
     }
