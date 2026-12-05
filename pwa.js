@@ -15,7 +15,7 @@
       notice.id = 'pwaUpdateNotice';
       notice.className = 'pwa-update-notice';
       notice.setAttribute('role', 'status');
-      notice.innerHTML = '<div class="pwa-update-copy"><strong>Adarsh CSC Toolkit update available</strong><span>New features aur improvements ready hain.</span><details><summary>What’s new?</summary><p>Latest tools, AI improvements, performance aur security updates.</p></details></div><button type="button" id="pwaUpdateNow">Update now</button><button type="button" class="pwa-update-dismiss" id="pwaUpdateLater" aria-label="Remind me later">Later</button>';
+      notice.innerHTML = '<div class="pwa-update-copy"><strong>Adarsh Enterprises CSC Toolkit update available</strong><span>Naya version ready hai. Update karke latest features paayein.</span><details><summary>What’s new?</summary><p>Latest CSC tools, AI voice/image support, aur PWA performance improvements.</p></details></div><button type="button" id="pwaUpdateNow">Update now</button><button type="button" class="pwa-update-dismiss" id="pwaUpdateLater" aria-label="Remind me later">Later</button>';
       document.body.appendChild(notice);
       notice.querySelector('#pwaUpdateNow').addEventListener('click', () => {
         if (!waitingWorker) return;
