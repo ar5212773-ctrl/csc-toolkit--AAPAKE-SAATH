@@ -85,7 +85,7 @@ document.addEventListener('change',async event=>{
   try{
    const item=await loadImage(event.target.files[0]),l=getLayout(form),canvas=form.querySelector('#photoPreview'),width=Math.min(220,l.pw),height=Math.round(width*l.ph/l.pw);
    canvas.width=width;canvas.height=height;draw(form,item.image,canvas.getContext('2d'),0,0,width,height);canvas.hidden=false;URL.revokeObjectURL(item.url);
-   if('FaceDetector' in window){try{const img=await loadImage(event.target.files[0]);const detector=new FaceDetector({fastMode:true,maxDetectedFaces:1});const faces=await detector.detect(img.image);URL.revokeObjectURL(img.url);status.textContent=faces.length?'Face detected. Crop check karein aur framing adjust karein.':'Face detect nahi hua; manual framing use karein.';}catch(_){status.textContent='Smart face detection available nahi; manual framing use karein.';}}
+   if('FaceDetector' in window){try{const bitmap=await createImageBitmap(event.target.files[0]);const detector=new FaceDetector({fastMode:true,maxDetectedFaces:1});let faces=[];try{faces=await detector.detect(bitmap);}finally{bitmap.close();}status.textContent=faces.length?'Face detected. Crop check karein aur framing adjust karein.':'Face detect nahi hua; manual framing use karein.';}catch(_){status.textContent='Smart face detection available nahi; manual framing use karein.';}}
    else status.textContent='Manual framing available; face detection is browser mein supported nahi.';
   }catch(_){status.textContent='Photo preview load nahi hua. Doosri image try karein.';}
  }
