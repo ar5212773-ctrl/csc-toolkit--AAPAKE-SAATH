@@ -460,6 +460,7 @@ async function showTool(toolId) {
   generatedDocument = null;
   modalBody.innerHTML = getToolForm(tool.id);
   modalBody.insertAdjacentHTML('afterbegin', getToolGuide(tool.id));
+  if (tool.id === 'smart-ai') setupAiVoiceAndImageControls();
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
   const firstInput = modalBody.querySelector('input, textarea, select, button');
@@ -534,7 +535,8 @@ function getToolForm(id) {
   if (moreToolForm) return moreToolForm;
   if (id === 'smart-ai') return `<form class="tool-form" data-action="ai-assistant">
     <p class="privacy-note ai-privacy-note" ${currentAccountIsOwner ? 'hidden' : ''}>Aapka sawal ChatGPT (OpenAI API) ko Supabase ke zariye bheja jayega; CSC Toolkit sawal save nahi karta. ChatGPT app subscription se API access nahi milta. Password, OTP, PIN ya bank/card details na bhejein; jawab verify karein.</p>
-    <div class="field"><label for="aiPrompt">Aap kya poochna chahte hain?</label><textarea id="aiPrompt" name="prompt" rows="5" placeholder="Jaise: Hindi mein ek formal leave application ka draft banao." required></textarea></div>
+    <div class="field"><label for="aiPrompt">Aap kya poochna chahte hain?</label><textarea id="aiPrompt" name="prompt" rows="5" maxlength="2000" placeholder="Jaise: Is document ko samjhao ya Hindi mein application draft karo."></textarea><div class="ai-input-actions"><button class="secondary-action" type="button" id="aiVoiceButton">🎙️ Speak</button><span class="result-note" id="aiVoiceStatus" aria-live="polite">Bolkar sawal likhwa sakte hain.</span></div></div>
+    <div class="field"><label for="aiImage">Image upload (optional)</label><input id="aiImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"><p class="result-note">JPG, PNG ya WebP · max 4 MB. AI image ko dekhkar jawab de sakta hai.</p><div id="aiImagePreview" class="ai-image-preview" hidden></div></div>
     <div class="field"><label for="aiLanguage">Jawab ki bhasha</label><select id="aiLanguage" name="language">
       <option value="auto" selected>Sawal ki bhasha</option><option value="hi">Hindi</option><option value="en">English</option>
       <option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="mr">मराठी</option>
@@ -983,11 +985,86 @@ function runAsyncTool(form, operation) {
   });
 }
 
+function setupAiVoiceAndImageControls() {
+  const form = modalBody.querySelector('[data-action="ai-assistant"]');
+  if (!form || form.dataset.aiControlsReady === 'true') return;
+  form.dataset.aiControlsReady = 'true';
+  const prompt = form.querySelector('#aiPrompt');
+  const voiceButton = form.querySelector('#aiVoiceButton');
+  const voiceStatus = form.querySelector('#aiVoiceStatus');
+  const imageInput = form.querySelector('#aiImage');
+  const preview = form.querySelector('#aiImagePreview');
+  let recognition = null;
+  const SpeechApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechApi) {
+    voiceButton.disabled = true;
+    voiceStatus.textContent = 'Is browser mein voice typing supported nahi hai. Chrome ya Edge use karein.';
+  } else {
+    voiceButton.addEventListener('click', () => {
+      if (recognition) { recognition.stop(); return; }
+      recognition = new SpeechApi();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      const lang = form.elements.language.value;
+      recognition.lang = ({hi:'hi-IN',en:'en-IN',bn:'bn-IN',gu:'gu-IN',mr:'mr-IN',pa:'pa-IN',ta:'ta-IN',te:'te-IN'})[lang] || 'hi-IN';
+      let finalText = '';
+      const startingText = prompt.value.trim();
+      recognition.onstart = () => { voiceButton.textContent = '⏹ Stop listening'; voiceStatus.textContent = 'Sun raha hoon… ab boliye.'; };
+      recognition.onresult = event => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += transcript;
+          else interim += transcript;
+        }
+        prompt.value = [startingText, finalText, interim].filter(Boolean).join(' ').slice(0, 2000);
+      };
+      recognition.onerror = event => { voiceStatus.textContent = event.error === 'not-allowed' ? 'Microphone permission allow karein.' : 'Voice typing error: ' + event.error; };
+      recognition.onend = () => { recognition = null; voiceButton.textContent = '🎙️ Speak'; if (!voiceStatus.textContent.startsWith('Voice typing error') && !voiceStatus.textContent.startsWith('Microphone')) voiceStatus.textContent = 'Voice input complete. Text check karke AI se poochhein.'; };
+      recognition.start();
+    });
+  }
+  imageInput.addEventListener('change', () => {
+    const file = imageInput.files && imageInput.files[0];
+    preview.replaceChildren();
+    if (!file) { preview.hidden = true; return; }
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 4 * 1024 * 1024) {
+      imageInput.value = '';
+      preview.hidden = true;
+      modalResult.textContent = 'JPG, PNG ya WebP image 4 MB tak upload karein.';
+      modalResult.hidden = false;
+      return;
+    }
+    const image = document.createElement('img');
+    image.alt = 'Selected image preview';
+    image.src = URL.createObjectURL(file);
+    image.onload = () => URL.revokeObjectURL(image.src);
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'secondary-action'; remove.textContent = 'Remove image';
+    remove.addEventListener('click', () => { imageInput.value = ''; preview.hidden = true; preview.replaceChildren(); });
+    preview.append(image, remove);
+    preview.hidden = false;
+  });
+}
+
 async function requestAiAssistant(form) {
   const formData = new FormData(form);
-  const prompt = String(formData.get('prompt') || '').trim();
+  let prompt = String(formData.get('prompt') || '').trim();
   const language = String(formData.get('language') || 'auto');
-  if (!prompt) throw new Error('Apna sawal likhein.');
+  const selectedImage = formData.get('image');
+  let imageDataUrl = '';
+  if (selectedImage instanceof File && selectedImage.size) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedImage.type)) throw new Error('Sirf JPG, PNG ya WebP image upload karein.');
+    if (selectedImage.size > 4 * 1024 * 1024) throw new Error('Image 4 MB se chhoti honi chahiye.');
+    imageDataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Image read nahi ho payi.'));
+      reader.readAsDataURL(selectedImage);
+    });
+  }
+  if (!prompt && imageDataUrl) prompt = 'Please analyze this image and explain its contents in the selected language.';
+  if (!prompt) throw new Error('Apna sawal likhein ya image upload karein.');
 
   const auth = window.CSCToolkitAuth;
   const config = window.CSC_TOOLKIT_CONFIG || {};
@@ -1003,7 +1080,7 @@ async function requestAiAssistant(form) {
       apikey: config.supabaseAnonKey,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ prompt, language })
+    body: JSON.stringify({ prompt, language, image: imageDataUrl || undefined })
   });
   const responseText = await response.text();
   let result;
