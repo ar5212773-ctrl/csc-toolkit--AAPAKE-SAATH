@@ -7,15 +7,16 @@
   let data = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (error) { console.warn('Engagement data could not be saved.', error); } };
   const escape = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const today = () => new Date().toISOString().slice(0, 10);
+  const localDate = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  const today = () => localDate(new Date());
   const addAchievement = (id, label) => { if (!data.achievements.includes(id)) data.achievements.push(id); };
   function currentStreak() {
     const days = [...new Set(data.days)].sort().reverse();
     if (!days.length) return 0;
-    const cursor = new Date(today() + 'T12:00:00');
+    const cursor = new Date(); cursor.setHours(12,0,0,0);
     if (days[0] !== today()) cursor.setDate(cursor.getDate() - 1);
     let streak = 0;
-    for (const day of days) { const expected = cursor.toISOString().slice(0,10); if (day !== expected) break; streak++; cursor.setDate(cursor.getDate() - 1); }
+    for (const day of days) { const expected = localDate(cursor); if (day !== expected) break; streak++; cursor.setDate(cursor.getDate() - 1); }
     return streak;
   }
   function recordTool(id, name) {
