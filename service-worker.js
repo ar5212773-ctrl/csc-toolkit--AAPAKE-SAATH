@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v2';
+const CACHE_NAME = 'csc-toolkit-shell-v3';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
@@ -9,11 +9,11 @@ const APP_SHELL = [
   './styles.css?v=20261205-r18',
   './config.js?v=20261203-r14',
   './ui-preferences.js?v=20261201-r5',
-  './auth.js?v=20261203-r14',
+  './auth.js?v=20261205-r15',
   './app.js?v=20261203-r14',
   './feature-tools.js?v=20261205-r2',
-  './engagement.js?v=20261205-r1',
-  './batch-tools.js?v=20261205-r1',
+  './engagement.js?v=20261205-r2',
+  './batch-tools.js?v=20261205-r2',
   './engagement.css?v=20261205-r1',
   './batch-tools.css?v=20261205-r1',
   './privacy-consent.js?v=20261205-r1',
