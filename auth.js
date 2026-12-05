@@ -327,7 +327,7 @@
       let votedIds = [];
       if (userId) {
         const { data: votes, error: voteError } = await supabase.from('feature_request_votes')
-          .select('request_id').eq('user_id', userId);
+          .select('request_id');
         if (voteError) throw voteError;
         votedIds = (votes || []).map(item => item.request_id);
       }
