@@ -5,7 +5,7 @@ const additions=[
  {id:'percentage-calculator',name:'Percentage Calculator',desc:'Kisi amount ka percentage, discount aur final amount turant calculate karein.',category:'Finance',icon:icons.calc,color:'green'},
  {id:'text-compare',name:'Text Compare',desc:'Do text drafts compare karke added aur removed lines dekhein.',category:'Text',icon:icons.text,color:'purple'}
 ];
-additions.forEach(item=>{if(!tools.some(tool=>tool.id===item.id))tools.push(item);});
+additions.forEach(item=>{if(!tools.some(tool=>tool.id===item.id))tools.push(item);});\ncalculatorToolIds.add('percentage-calculator');\nutilityToolIds.add('text-compare');
 const oldGetToolForm=getToolForm;
 getToolForm=function(id){
  if(id==='batch-image-converter')return '<form class="tool-form" data-batch-tool="images"><p class="privacy-note">Files isi browser mein process hoti hain. 1–15 images, har file 15 MB tak. JPG, PNG, WebP supported.</p><div class="field"><label>Select images</label><input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div><div class="field"><label>Output format</label><select name="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div><div class="field"><label>Quality (JPG / WebP)</label><input name="quality" type="range" min="40" max="100" value="90"></div><div id="batchImagePreview" class="batch-image-preview" aria-live="polite"><span>Choose images to see preview</span></div><button class="primary-action" type="submit">Convert & download ZIP</button></form>';
