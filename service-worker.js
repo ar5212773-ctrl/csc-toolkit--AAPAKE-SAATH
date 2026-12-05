@@ -1,17 +1,17 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v1';
+const CACHE_NAME = 'csc-toolkit-shell-v2';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
   './index.html',
   './offline.html',
-  './styles.css?v=20261205-r17',
+  './styles.css?v=20261205-r18',
   './config.js?v=20261203-r14',
   './ui-preferences.js?v=20261201-r5',
   './auth.js?v=20261203-r14',
   './app.js?v=20261203-r14',
-  './feature-tools.js?v=20261205-r2',
+  './feature-tools.js?v=20261205-r2',\n  './engagement.js?v=20261205-r1',\n  './batch-tools.js?v=20261205-r1',\n  './engagement.css?v=20261205-r1',\n  './batch-tools.css?v=20261205-r1',
   './privacy-consent.js?v=20261205-r1',
   './ads-config.js?v=20261205-r1',
   './ads-loader.js?v=20261205-r1',
