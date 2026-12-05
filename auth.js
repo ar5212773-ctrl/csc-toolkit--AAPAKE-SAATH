@@ -667,7 +667,7 @@
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
-      script.onload = () => window.Razorpay ? resolve() : reject(new Error('Razorpay checkout initialize nahi hua.'));
+      script.onload = () => { if (window.Razorpay) resolve(); else { razorpayCheckoutPromise = null; reject(new Error('Razorpay checkout initialize nahi hua.')); } };
       script.onerror = () => { razorpayCheckoutPromise = null; reject(new Error('Razorpay checkout load nahi hua. Internet check karke dobara try karein.')); };
       document.head.appendChild(script);
     });
