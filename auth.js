@@ -658,6 +658,22 @@
     }
   });
 
+  let razorpayCheckoutPromise = null;
+
+  function loadRazorpayCheckout() {
+    if (window.Razorpay) return Promise.resolve();
+    if (razorpayCheckoutPromise) return razorpayCheckoutPromise;
+    razorpayCheckoutPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => window.Razorpay ? resolve() : reject(new Error('Razorpay checkout initialize nahi hua.'));
+      script.onerror = () => { razorpayCheckoutPromise = null; reject(new Error('Razorpay checkout load nahi hua. Internet check karke dobara try karein.')); };
+      document.head.appendChild(script);
+    });
+    return razorpayCheckoutPromise;
+  }
+
   async function createSubscription(plan) {
     if (!currentUser) {
       openAuth();
@@ -678,6 +694,7 @@
     if (!response.ok) throw new Error(await responseError(response));
     const subscription = await response.json();
     if (!subscription.id) throw new Error('Subscription ID receive nahi hui.');
+    await loadRazorpayCheckout();
     openRazorpay(subscription, plan, token);
   }
 
