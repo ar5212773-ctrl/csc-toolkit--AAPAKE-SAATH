@@ -21,6 +21,7 @@ jobs:
           node --check batch-tools.js
           node --check passport-photo-tools.js
           node --check tool-suite.js
+          node --check extra-sections.js
           node --check service-worker.js
           node --check pwa.js
       - name: Validate manifest and referenced assets
@@ -31,6 +32,7 @@ jobs:
           test -f batch-tools.js
           test -f batch-tools.css
           test -f tool-suite.js
+          test -f extra-sections.js
           test -f responsive.css
           test -f supabase/migrations/20261205092333_user_engagement_feature_requests.sql
           test -f supabase/migrations/20261205092343_feature_vote_ownership_reads.sql
