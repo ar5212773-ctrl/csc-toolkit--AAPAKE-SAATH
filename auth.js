@@ -315,6 +315,53 @@
       if (error) throw error;
       return true;
     },
+    async listFeatureRequests(limit = 30) {
+      if (!supabase) throw new Error('Supabase database configure nahi hai.');
+      const { data, error } = await supabase.from('feature_requests')
+        .select('id, title, description, category, status, vote_count, created_at')
+        .order('vote_count', { ascending: false }).order('created_at', { ascending: false })
+        .limit(Math.min(50, Math.max(1, Number(limit) || 30)));
+      if (error) throw error;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData.session?.user?.id;
+      let votedIds = [];
+      if (userId) {
+        const { data: votes, error: voteError } = await supabase.from('feature_request_votes')
+          .select('request_id').eq('user_id', userId);
+        if (voteError) throw voteError;
+        votedIds = (votes || []).map(item => item.request_id);
+      }
+      return (data || []).map(item => ({ ...item, user_has_voted: votedIds.includes(item.id) }));
+    },
+    async submitFeatureRequest({ title, description, category = 'other' } = {}) {
+      if (!supabase) throw new Error('Supabase database configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Feature request bhejne ke liye pehle login karein.');
+      const cleanTitle = String(title || '').trim();
+      const cleanDescription = String(description || '').trim();
+      const categories = ['pdf','photo','document','calculator','converter','other'];
+      if (cleanTitle.length < 5 || cleanTitle.length > 100) throw new Error('Title 5 se 100 characters ka hona chahiye.');
+      if (cleanDescription.length < 10 || cleanDescription.length > 1000) throw new Error('Description 10 se 1000 characters ki honi chahiye.');
+      const { error } = await supabase.from('feature_requests').insert({
+        user_id: userId, title: cleanTitle, description: cleanDescription,
+        category: categories.includes(category) ? category : 'other'
+      });
+      if (error) throw error;
+      return true;
+    },
+    async toggleFeatureRequestVote(requestId, currentlyVoted) {
+      if (!supabase) throw new Error('Supabase database configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session?.user?.id) throw new Error('Vote karne ke liye pehle login karein.');
+      const { data, error } = await supabase.rpc(currentlyVoted ? 'unvote_feature_request' : 'vote_feature_request', {
+        p_request_id: requestId
+      });
+      if (error) throw error;
+      return Number(data) || 0;
+    },
     async isAuthenticated() {
       if (!supabase) return false;
       const { data, error } = await supabase.auth.getSession();
