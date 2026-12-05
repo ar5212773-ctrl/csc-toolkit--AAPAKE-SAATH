@@ -22,6 +22,8 @@ create unique index if not exists subscriptions_razorpay_subscription_id_key
   where razorpay_subscription_id is not null;
 
 alter table public.subscriptions enable row level security;
+-- Edge Function uses service_role to verify subscription entitlements.
+grant select on public.subscriptions to service_role;
 
 drop policy if exists "Users can read own subscription" on public.subscriptions;
 create policy "Users can read own subscription"
