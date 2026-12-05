@@ -615,3 +615,10 @@ html[data-theme="dark"] .footer-bottom { border-color: #2b374b; }
 .ad-slot[hidden] { display: none !important; }
 .privacy-settings-button { font: inherit; font-size: 12px; }
 @media (max-width: 640px) { .ad-slot { min-height: 100px; margin: 18px auto; } }
+
+
+/* Progressive Web App install action */
+.install-app-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid #d9d4ff;border-radius:10px;background:#f0edff;color:#5947c8;font:700 12px/1 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}.install-app-button:hover{background:#e6e0ff;border-color:#bdb2ff;transform:translateY(-1px)}.install-app-button span{font-size:17px;line-height:1} .install-app-button[hidden]{display:none!important}
+html[data-theme="dark"] .install-app-button{border-color:#51468b;background:#292444;color:#d8d0ff}
+html[data-theme="dark"] .install-app-button:hover{background:#352d58}
+@media(max-width:580px){.install-app-button{min-height:35px;padding:0 9px;font-size:10px;gap:4px}}
