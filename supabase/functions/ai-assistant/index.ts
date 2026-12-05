@@ -44,7 +44,7 @@ Deno.serve(async (request) => {
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const authorization = request.headers.get("Authorization") || "";
-  const bearerMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+  const bearerMatch = authorization.match(/^Bearer\s+(.+)$/i);
   const token = bearerMatch?.[1]?.trim() || "";
   if (!token) return json({ error: "Please log in to use the AI assistant." }, 401);
 
