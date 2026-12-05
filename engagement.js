@@ -9,7 +9,7 @@
   const escape = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today = () => new Date().toISOString().slice(0, 10);
   const addAchievement = (id, label) => { if (!data.achievements.includes(id)) data.achievements.push(id); };
-  function recordTool(id, name) {
+  function currentStreak() {\n    const days = [...new Set(data.days)].sort().reverse();\n    if (!days.length) return 0;\n    const cursor = new Date(today() + 'T12:00:00');\n    if (days[0] !== today()) cursor.setDate(cursor.getDate() - 1);\n    let streak = 0;\n    for (const day of days) { const expected = cursor.toISOString().slice(0,10); if (day !== expected) break; streak++; cursor.setDate(cursor.getDate() - 1); }\n    return streak;\n  }\n  function recordTool(id, name) {
     if (!id || !name) return;
     data.history = [{ id, name, at: Date.now() }, ...data.history.filter(x => x.id !== id)].slice(0, 20);
     if (!data.days.includes(today())) data.days.push(today());
@@ -34,7 +34,7 @@
     history.innerHTML = data.history.length ? data.history.slice(0,6).map(x => `<button class="engagement-item" type="button" data-eng-open="${escape(x.id)}"><span>${escape(x.name)}</span><small>${new Date(x.at).toLocaleDateString()}</small></button>`).join('') : '<p class="engagement-muted">Abhi koi tool history nahi hai. Tool open karte hi yahan dikhega.</p>';
     const ids=favorites();
     fav.innerHTML = ids.length ? ids.slice(0,8).map(id => `<button class="engagement-chip" type="button" data-eng-open="${escape(id)}">${escape(id.replace(/-/g,' '))}</button>`).join('') : '<p class="engagement-muted">Favorite tools ko heart se save karein.</p>';
-    const labels={'first-tool':'First tool opened','five-tools':'5 tools explored','ten-tools':'10 tools explored','three-days':'Active on 3 days','seven-days':'Active on 7 days'};
+    const labels={'first-tool':'First tool opened','five-tools':'5 tools explored','ten-tools':'10 tools explored','three-days':'Active on 3 days','seven-days':'7-day streak'};
     achievements.innerHTML = Object.entries(labels).map(([id,label]) => `<span class="engagement-badge ${data.achievements.includes(id)?'earned':''}">${data.achievements.includes(id)?'✓':'☆'} ${label}</span>`).join('');
     const searchList=document.getElementById('engagementRecentSearches');
     if(searchList) searchList.innerHTML=data.searches.length?data.searches.slice(0,5).map(q=>`<button class="engagement-chip" type="button" data-eng-search="${escape(q)}">${escape(q)}</button>`).join(''):'<span class="engagement-muted">Search history yahan aayegi.</span>';
