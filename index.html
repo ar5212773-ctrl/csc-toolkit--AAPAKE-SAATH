@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7fb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CSC Toolkit">
+  <link rel="manifest" href="./manifest.json">
   <meta name="description" content="CSC Toolkit par login ke baad 30 din ke free online calculators, document tools, image/PDF converters aur roz ke digital kaam ke useful tools.">
   <link rel="canonical" href="https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/">
   <meta property="og:type" content="website">
@@ -56,7 +61,7 @@
   <link rel="apple-touch-icon" href="./favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="styles.css?v=20261205-r16">
+  <link rel="stylesheet" href="styles.css?v=20261205-r17">
   <link rel="preconnect" href="https://sldgizsowwxvxwqomqpz.supabase.co" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -69,6 +74,7 @@
   <script src="privacy-consent.js?v=20261205-r1" defer></script>
   <script src="ads-config.js?v=20261205-r1" defer></script>
   <script src="ads-loader.js?v=20261205-r1" defer></script>
+  <script src="pwa.js?v=20261205-r1" defer></script>
 </head>
 <body id="top">
   <header class="topbar">
@@ -107,6 +113,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
         <span>Saved</span><span class="saved-count" id="savedCount">0</span>
       </button>
+      <button class="install-app-button" id="pwaInstallButton" type="button" hidden><span aria-hidden="true">↓</span> Install App</button>
       <div id="Timer" class="header-timer" role="timer" aria-live="off" hidden>
         <span>Free trial</span><strong id="timerCountdown">30d 00h 00m</strong>
       </div>
