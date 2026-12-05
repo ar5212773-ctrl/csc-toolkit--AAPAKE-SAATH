@@ -622,3 +622,35 @@ html[data-theme="dark"] .footer-bottom { border-color: #2b374b; }
 html[data-theme="dark"] .install-app-button{border-color:#51468b;background:#292444;color:#d8d0ff}
 html[data-theme="dark"] .install-app-button:hover{background:#352d58}
 @media(max-width:580px){.install-app-button{min-height:35px;padding:0 9px;font-size:10px;gap:4px}}
+
+
+/* Adarsh Enterprises CSC Toolkit — animated category navigation */
+.brand-name{display:flex;flex-direction:column;line-height:1.02;font-size:14px;letter-spacing:-.25px}
+.brand-name>span{color:var(--purple);font-weight:800}
+.brand-name small{display:block;margin-top:4px;font-size:9px;letter-spacing:1.35px;text-transform:uppercase;color:#8b94a6}
+.category-row{position:sticky;top:18px;isolation:isolate;overflow:hidden}
+.category-row::before{content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 0%,rgba(177,22,62,.13),transparent 65%);transition:opacity .35s ease}
+.category-row:hover::before{opacity:1}
+.category-row .category-chip{position:relative;isolation:isolate;overflow:hidden;transform:translateX(0);will-change:transform,box-shadow}
+.category-row .category-chip::before{content:"";position:absolute;inset:0;z-index:-1;transform:translateX(-110%);background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transition:transform .55s ease}
+.category-row .category-chip:hover::before,.category-row .category-chip:focus-visible::before{transform:translateX(110%)}
+.category-row .category-chip:hover{transform:translateX(4px);border-color:rgba(139,112,255,.55);box-shadow:0 7px 18px rgba(95,75,190,.13)}
+.category-row .category-chip.active{transform:translateX(3px);box-shadow:0 8px 22px rgba(177,22,62,.2);animation:categoryActivate .38s cubic-bezier(.2,.8,.2,1)}
+.category-row .category-chip:focus-visible{outline:2px solid #8b78ff;outline-offset:2px}
+.category-row .category-chip .category-emoji{transition:transform .28s ease}
+.category-row .category-chip:hover .category-emoji{transform:scale(1.18) rotate(-7deg)}
+.extra-category-chip{animation:categoryEnter .42s both;animation-delay:calc(var(--category-index,0)*35ms)}
+@keyframes categoryActivate{0%{transform:translateX(0) scale(.985)}65%{transform:translateX(5px) scale(1.012)}100%{transform:translateX(3px) scale(1)}}
+@keyframes categoryEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.tool-card{animation:toolCardEnter .32s both}
+@keyframes toolCardEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+html[data-theme="dark"] .category-row{background:linear-gradient(155deg,#182235,#151e30);border-color:#2b3850;box-shadow:0 16px 36px rgba(0,0,0,.16)}
+html[data-theme="dark"] .category-heading{color:#dce5f5}
+html[data-theme="dark"] .category-row .category-chip{background:#1c2a40;border-color:#34435a;color:#d1d9e8}
+html[data-theme="dark"] .category-row .category-chip:hover{background:#263650;border-color:#7868df;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+html[data-theme="dark"] .category-row .category-chip.active{background:linear-gradient(110deg,#b1163e,#9f174e);border-color:#c22b58;color:#fff}
+html[data-theme="dark"] .category-row .chip-count{background:rgba(255,255,255,.13);color:#f5f3ff}
+.extra-tool-result pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:9px;background:var(--surface-soft,#f4f6fb);color:var(--text,#263248)}
+.extra-tool-result h3{margin-top:0}
+@media(max-width:760px){.category-row{position:relative;top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:14px}.category-heading{grid-column:1/-1}.category-row .category-chip{min-width:0}.category-row .category-chip:hover,.category-row .category-chip.active{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.category-row .category-chip,.category-row .category-chip::before,.category-row .category-chip .category-emoji{transition:none!important;animation:none!important}}
