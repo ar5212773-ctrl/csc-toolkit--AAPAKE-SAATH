@@ -787,7 +787,7 @@ async function convertSvgToPng(form) {
       const name = attribute.name.toLowerCase(), value = attribute.value.trim();
       if (name.startsWith('on')) element.removeAttribute(attribute.name);
       else if (['href', 'xlink:href'].includes(name) && value && !value.startsWith('#')) element.removeAttribute(attribute.name);
-      else if (name === 'style' && /(url\\s*\\(|expression\\s*\\(|@import)/i.test(value)) element.removeAttribute(attribute.name);
+      else if (name === 'style' && /(url\s*\(|expression\s*\(|@import)/i.test(value)) element.removeAttribute(attribute.name);
     }
   }
   let width = Number.parseFloat(root.getAttribute('width')), height = Number.parseFloat(root.getAttribute('height'));
@@ -807,7 +807,7 @@ async function convertSvgToPng(form) {
     if (form.elements.background.value !== 'transparent') { context.fillStyle = form.elements.background.value; context.fillRect(0, 0, outWidth, outHeight); }
     context.drawImage(image, 0, 0, outWidth, outHeight);
     const blob = await canvasToBlob(canvas, 'image/png');
-    showFormDownloads(form, 'SVG converted to PNG', `${outWidth} × ${outHeight} px · locally processed.`, [{ blob, name: `${file.name.replace(/\\.svg$/i, '') || 'converted'}.png`, label: `Download PNG · ${formatBytes(blob.size)}` }]);
+    showFormDownloads(form, 'SVG converted to PNG', `${outWidth} × ${outHeight} px · locally processed.`, [{ blob, name: `${file.name.replace(/\.svg$/i, '') || 'converted'}.png`, label: `Download PNG · ${formatBytes(blob.size)}` }]);
   } finally { URL.revokeObjectURL(url); }
 }
 
@@ -824,9 +824,9 @@ async function convertJpgToSvg(form) {
     const width = loaded.image.naturalWidth, height = loaded.image.naturalHeight;
     if (!width || !height || width > 20000 || height > 20000) throw new Error('JPG dimensions supported range mein nahi hain.');
     const safeData = String(dataUrl).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>\\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><image width="${width}" height="${height}" href="${safeData}" xlink:href="${safeData}" preserveAspectRatio="none"/></svg>`;
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><image width="${width}" height="${height}" href="${safeData}" xlink:href="${safeData}" preserveAspectRatio="none"/></svg>`;
     const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-    showFormDownloads(form, 'JPG wrapped as SVG', `Original photo embedded at ${width} × ${height} px. No vector tracing is performed.`, [{ blob, name: `${file.name.replace(/\\.(jpe?g)$/i, '') || 'photo'}.svg`, label: `Download SVG · ${formatBytes(blob.size)}` }]);
+    showFormDownloads(form, 'JPG wrapped as SVG', `Original photo embedded at ${width} × ${height} px. No vector tracing is performed.`, [{ blob, name: `${file.name.replace(/\.(jpe?g)$/i, '') || 'photo'}.svg`, label: `Download SVG · ${formatBytes(blob.size)}` }]);
   } finally { URL.revokeObjectURL(loaded.url); }
 }
 
