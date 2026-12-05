@@ -112,6 +112,8 @@ const tools = [
   { id: 'gst', name: 'GST Calculator', desc: 'Kisi bhi amount par GST jodein ya GST alag karein.', category: 'Finance', icon: icons.gst, color: 'green', popular: true },
   { id: 'age', name: 'Age Calculator', desc: 'Date of birth se exact umar saal, mahine aur din mein.', category: 'Everyday', icon: icons.age, color: 'blue', popular: true },
   { id: 'image', name: 'Photo Compressor', desc: 'Target file size, quality aur dimensions ke saath photo compress karein.', category: 'Image', icon: icons.image, color: 'yellow', popular: true, converter: true },
+  { id: 'svg-to-png', name: 'SVG to PNG', desc: 'SVG artwork ko PNG image mein export karein.', category: 'Converter', icon: icons.image, color: 'blue', converter: true },
+  { id: 'jpg-to-svg', name: 'JPG to SVG', desc: 'JPG photo ko SVG container mein embed karein (vector tracing nahi).', category: 'Converter', icon: icons.image, color: 'purple', converter: true },
   { id: 'photo-maker', name: 'Passport Photo Maker', desc: 'Passport-size photos banayein aur 4×6 sheet par print ke liye set karein.', category: 'Image', icon: icons.photo, color: 'pink', converter: true },
   { id: 'aadhaar-print', name: 'Aadhaar 4×6 Print Sheet', desc: 'Aadhaar ke front aur back ko 4×6-inch sheet par print ke liye arrange karein.', category: 'Image', icon: icons.idcard, color: 'teal', converter: true },
   { id: 'aadhaar-pdf', name: 'Aadhaar PDF Print Layout', desc: 'Aadhaar PDF ko standard card-size layout ya 4×6/A4 print-ready PDF mein badlein.', category: 'Image', icon: icons.idcard, color: 'teal', converter: true },
@@ -568,6 +570,14 @@ function getToolForm(id) {
     <div class="form-row"><div class="field"><label for="imageQuality">Quality: <span id="qualityValue">80%</span></label><input id="imageQuality" name="quality" type="range" min="20" max="95" value="80"></div><div class="field"><label for="imageFormat">Output format</label><select id="imageFormat" name="format"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div></div>
     <div class="form-row"><div class="field"><label for="imageMaxSize">Target size (KB)</label><input id="imageMaxSize" name="maxSize" type="number" min="10" max="10240" value="200" required></div><div class="field"><label for="imageMaxDimension">Max dimension (px)</label><input id="imageMaxDimension" name="maxDimension" type="number" min="100" max="8192" value="2400" required></div></div>
     <button class="primary-action" type="submit">Compress image</button></form>`;
+  if (id === 'svg-to-png') return `<form class="tool-form" data-action="svg-to-png">
+    <div class="upload-area"><p>SVG upload karein (10 MB tak). File sanitize hokar browser mein convert hogi.</p><input name="svg" type="file" accept=".svg,image/svg+xml" required></div>
+    <div class="form-row"><div class="field"><label for="svgScale">Output scale</label><select id="svgScale" name="scale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select></div><div class="field"><label for="svgBackground">Background</label><select id="svgBackground" name="background"><option value="transparent">Transparent</option><option value="#ffffff">White</option></select></div></div>
+    <button class="primary-action" type="submit">Convert to PNG</button></form>`;
+  if (id === 'jpg-to-svg') return `<form class="tool-form" data-action="jpg-to-svg">
+    <div class="upload-area"><p>JPG/JPEG photo upload karein (25 MB tak).</p><input name="image" type="file" accept="image/jpeg,.jpg,.jpeg" required></div>
+    <p class="tool-hint">Yeh photo ko SVG file ke andar embed karta hai. Yeh vector-path tracing nahi hai; photo raster hi rahegi.</p>
+    <button class="primary-action" type="submit">Create SVG file</button></form>`;
   if (id === 'photo-maker') return `<form class="tool-form" data-action="photo-maker">
     <div class="upload-area"><p>Choose a clear portrait photo (JPG, PNG or WebP, up to 25 MB). Processing stays on this device.</p><input id="photoFile" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><canvas class="photo-preview" id="photoPreview" aria-label="Passport photo crop preview" hidden></canvas></div>
     <div class="form-row"><div class="field"><label for="photoPreset">Photo size</label><select id="photoPreset" name="preset"><option value="passport">Passport · 35 × 45 mm</option><option value="square">Square · 2 × 2 in</option></select></div><div class="field"><label for="photoBackground">Sheet background</label><select id="photoBackground" name="background"><option value="#ffffff">White</option><option value="#eaf4ff">Light blue</option><option value="#f0f0f0">Light grey</option></select></div></div>
@@ -764,6 +774,62 @@ function titleCase(text) {
   return text.toLocaleLowerCase().replace(/(^|[\s'-])([a-z])/g, (match, separator, letter) => separator + letter.toLocaleUpperCase());
 }
 
+async function convertSvgToPng(form) {
+  const file = form.elements.svg.files[0];
+  if (!file) throw new Error('Pehle SVG file select karein.');
+  if (file.size > 10 * 1024 * 1024) throw new Error('SVG file 10 MB se chhoti honi chahiye.');
+  const parsed = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
+  if (parsed.querySelector('parsererror') || parsed.documentElement?.localName.toLowerCase() !== 'svg') throw new Error('Valid SVG file select karein.');
+  const root = parsed.documentElement;
+  root.querySelectorAll('script, foreignObject, iframe, object, embed, audio, video, style').forEach(node => node.remove());
+  for (const element of [root, ...root.querySelectorAll('*')]) {
+    for (const attribute of [...element.attributes]) {
+      const name = attribute.name.toLowerCase(), value = attribute.value.trim();
+      if (name.startsWith('on')) element.removeAttribute(attribute.name);
+      else if (['href', 'xlink:href'].includes(name) && value && !value.startsWith('#')) element.removeAttribute(attribute.name);
+      else if (name === 'style' && /(url\s*\(|expression\s*\(|@import)/i.test(value)) element.removeAttribute(attribute.name);
+    }
+  }
+  let width = Number.parseFloat(root.getAttribute('width')), height = Number.parseFloat(root.getAttribute('height'));
+  const viewBox = (root.getAttribute('viewBox') || '').trim().split(/[ ,]+/).map(Number);
+  if ((!Number.isFinite(width) || width <= 0) && viewBox.length === 4 && viewBox[2] > 0) width = viewBox[2];
+  if ((!Number.isFinite(height) || height <= 0) && viewBox.length === 4 && viewBox[3] > 0) height = viewBox[3];
+  width = Math.ceil(width || 512); height = Math.ceil(height || 512);
+  const scale = Number(form.elements.scale.value), outWidth = Math.round(width * scale), outHeight = Math.round(height * scale);
+  if (outWidth < 1 || outHeight < 1 || outWidth > 8192 || outHeight > 8192) throw new Error('Output dimensions 1 se 8192 px ke beech honi chahiye.');
+  root.setAttribute('width', String(width)); root.setAttribute('height', String(height));
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(parsed)], { type: 'image/svg+xml' }));
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error('SVG render nahi ho paya.')); image.src = url; });
+    const canvas = document.createElement('canvas'); canvas.width = outWidth; canvas.height = outHeight;
+    const context = canvas.getContext('2d'); if (!context) throw new Error('Canvas is not available.');
+    if (form.elements.background.value !== 'transparent') { context.fillStyle = form.elements.background.value; context.fillRect(0, 0, outWidth, outHeight); }
+    context.drawImage(image, 0, 0, outWidth, outHeight);
+    const blob = await canvasToBlob(canvas, 'image/png');
+    showFormDownloads(form, 'SVG converted to PNG', `${outWidth} × ${outHeight} px · locally processed.`, [{ blob, name: `${file.name.replace(/\.svg$/i, '') || 'converted'}.png`, label: `Download PNG · ${formatBytes(blob.size)}` }]);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function convertJpgToSvg(form) {
+  const file = form.elements.image.files[0];
+  if (!file || file.type !== 'image/jpeg') throw new Error('JPG/JPEG image select karein.');
+  if (file.size > 25 * 1024 * 1024) throw new Error('Image 25 MB se chhoti honi chahiye.');
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader(); reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('JPG file read nahi ho payi.')); reader.readAsDataURL(file);
+  });
+  const loaded = await loadImage(file);
+  try {
+    const width = loaded.image.naturalWidth, height = loaded.image.naturalHeight;
+    if (!width || !height || width > 20000 || height > 20000) throw new Error('JPG dimensions supported range mein nahi hain.');
+    const safeData = String(dataUrl).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><image width="${width}" height="${height}" href="${safeData}" xlink:href="${safeData}" preserveAspectRatio="none"/></svg>`;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    showFormDownloads(form, 'JPG wrapped as SVG', `Original photo embedded at ${width} × ${height} px. No vector tracing is performed.`, [{ blob, name: `${file.name.replace(/\.(jpe?g)$/i, '') || 'photo'}.svg`, label: `Download SVG · ${formatBytes(blob.size)}` }]);
+  } finally { URL.revokeObjectURL(loaded.url); }
+}
+
 async function compressImage(form) {
   const file = form.elements.image.files[0];
   if (!file) throw new Error('Pehle ek image select karein.');
@@ -934,6 +1000,7 @@ async function requestAiAssistant(form) {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
+      apikey: config.supabaseAnonKey,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({ prompt, language })
@@ -1694,6 +1761,10 @@ function handleToolSubmit(event) {
       setResult(`<span>Aapki umar</span><span class="result-value">${age.years} years</span><span class="result-note">${age.months} months aur ${age.days} days</span>`);
     } else if (action === 'image') {
       runAsyncTool(form, () => compressImage(form));
+    } else if (action === 'svg-to-png') {
+      runAsyncTool(form, () => convertSvgToPng(form));
+    } else if (action === 'jpg-to-svg') {
+      runAsyncTool(form, () => convertJpgToSvg(form));
     } else if (action === 'photo-maker') {
       runAsyncTool(form, () => makePhotoSheet(form));
     } else if (action === 'aadhaar-print') {
