@@ -281,7 +281,7 @@ function renderTools() {
   grid.innerHTML = visible.map(tool => `
     <article class="tool-card">
       <div class="tool-card-top">
-        <span class="tool-icon icon-${tool.color}"><img src="${iconImageSource(tool.icon, tool.color)}" alt="${escapeHtml(tool.name)} icon" aria-hidden="true"></span>
+        <span class="tool-icon icon-${tool.color}"><img src="${iconImageSource(tool.icon, tool.color)}" loading="lazy" decoding="async" alt="${escapeHtml(tool.name)} icon" aria-hidden="true"></span>
         <button class="favorite-button ${state.favorites.includes(tool.id) ? 'saved' : ''}" type="button" data-favorite="${tool.id}" aria-label="${state.favorites.includes(tool.id) ? 'Remove' : 'Save'} ${tool.name}" aria-pressed="${state.favorites.includes(tool.id)}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
         </button>
@@ -307,7 +307,7 @@ function renderTools() {
 function renderConverters() {
   converterGrid.innerHTML = tools.filter(tool => tool.converter).map(tool => `
     <article class="converter-card">
-      <span class="converter-icon icon-${tool.color}">      <img src="${iconImageSource(tool.icon, tool.color)}" alt="${escapeHtml(tool.name)} icon" aria-hidden="true"></span>
+      <span class="converter-icon icon-${tool.color}">      <img src="${iconImageSource(tool.icon, tool.color)}" loading="lazy" decoding="async" alt="${escapeHtml(tool.name)} icon" aria-hidden="true"></span>
       <h3>${tool.name}</h3>
       <p>${tool.desc}</p>
       <button class="open-tool" type="button" data-open="${tool.id}">Open converter <span>↗</span></button>
@@ -337,7 +337,7 @@ function renderServices() {
   serviceGrid.innerHTML = visible.map(service => `
     <article class="service-card">
       <div class="service-card-top">
-        <span class="service-symbol service-symbol-${service.category.toLocaleLowerCase().replace(/\s+/g, '-')}" aria-hidden="true"><img src="${iconImageSource(serviceIcons[service.icon], ({ Government: 'purple', Finance: 'green', 'Bill payment': 'yellow', Education: 'blue', Other: 'pink' })[service.category])}" alt="${escapeHtml(service.name)} service icon"></span>
+        <span class="service-symbol service-symbol-${service.category.toLocaleLowerCase().replace(/\s+/g, '-')}" aria-hidden="true"><img src="${iconImageSource(serviceIcons[service.icon], ({ Government: 'purple', Finance: 'green', 'Bill payment': 'yellow', Education: 'blue', Other: 'pink' })[service.category])}" loading="lazy" decoding="async" alt="${escapeHtml(service.name)} service icon"></span>
         <span class="service-type">${service.category}</span>
       </div>
       <h3>${service.name}</h3>
@@ -450,7 +450,7 @@ async function showTool(toolId) {
   lastFocusedElement = document.activeElement;
   document.getElementById('modalIcon').className = `modal-icon icon-${tool.color}`;
   document.getElementById('modalIcon').innerHTML = tool.icon
-    ? `<img src="${iconImageSource(tool.icon, tool.color)}" alt="${escapeHtml(tool.name)} icon" aria-hidden="true">`
+    ? `<img src="${iconImageSource(tool.icon, tool.color)}" loading="lazy" decoding="async" alt="${escapeHtml(tool.name)} icon" aria-hidden="true">`
     : escapeHtml(tool.emoji);
   document.getElementById('modalCategory').textContent = `${tool.category} tool`;
   document.getElementById('modalTitle').textContent = tool.name;
