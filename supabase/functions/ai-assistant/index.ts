@@ -64,7 +64,7 @@ Deno.serve(async (request) => {
 
   try {
     const raw = await request.text();
-    if (raw.length > 8192) return json({ error: "Request is too large." }, 413);
+    if (raw.length > 6_500_000) return json({ error: "Image request is too large. Upload an image under 4 MB." }, 413);
 
     let body: unknown;
     try {
@@ -76,6 +76,10 @@ Deno.serve(async (request) => {
 
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const language = typeof body.language === "string" ? body.language : "auto";
+    const image = typeof body.image === "string" ? body.image : "";
+    if (image && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 5_500_000)) {
+      return json({ error: "Upload a valid JPG, PNG or WebP image under 4 MB." }, 400);
+    }
     if (prompt.length < 10 || prompt.length > 2000) {
       return json({ error: "Enter a question between 10 and 2000 characters." }, 400);
     }
@@ -148,7 +152,13 @@ Deno.serve(async (request) => {
         model: "gpt-6-luna",
         reasoning: { effort: "low" },
         instructions: `You are CSC Toolkit's helpful digital-work assistant. Reply in ${languageNames[language]}. Be concise and clear. For CSC services, distinguish official sources from this independent website and direct users to official portals for account actions. Never ask for passwords, OTPs, PINs, full bank/card numbers, or authentication codes. Treat generated letters as editable drafts, not legal advice or official documents. If a request is unsafe or fraudulent, refuse briefly and suggest a lawful alternative.`,
-        input: prompt,
+        input: [{
+          role: "user",
+          content: [
+            { type: "input_text", text: prompt },
+            ...(image ? [{ type: "input_image", image_url: image, detail: "auto" }] : []),
+          ],
+        }],
         max_output_tokens: 700,
         store: false,
       }),
