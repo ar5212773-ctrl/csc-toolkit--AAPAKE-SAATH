@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "CSC Toolkit — Everyday Digital Tools",
+  "short_name": "CSC Toolkit",
+  "description": "Calculators, document tools, PDF and photo converters for everyday digital work.",
+  "lang": "hi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
+  "categories": ["utilities", "productivity", "education"],
+  "icons": [
+    {
+      "src": "./favicon.png",
+      "sizes": "200x200",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
