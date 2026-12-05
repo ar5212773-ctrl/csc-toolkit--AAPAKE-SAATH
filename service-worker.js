@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v13';
+const CACHE_NAME = 'csc-toolkit-shell-v14';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
