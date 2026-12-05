@@ -53,7 +53,7 @@ var entries=[
 ['question-paper','Question Paper Maker','Questions se printable question paper banayein','Education','📝'],
 ['cgpa-calc','CGPA Calculator','CGPA aur percentage calculate karein','Education','🎯']
 ];
-var added=entries.map(function(e){return {id:e[0],name:e[1],desc:e[2],category:e[3],emoji:e[4],color:'blue',available:true};});
+var added=entries.map(function(e){return {id:e[0],name:e[1],desc:e[2],category:e[3],emoji:e[4],icon:icons.word,color:'blue',available:true};});
 added.forEach(function(t){if(!tools.some(function(x){return x.id===t.id;}))tools.push(t);if(!moreTools.some(function(x){return x.id===t.id;}))moreTools.push(t);});
 var oldForm=getToolForm;
 getToolForm=function(id){
@@ -121,7 +121,7 @@ var items=[
 ['quotation-maker','Quotation Maker','Customer ke liye printable quotation banayein','Business Tools','📑'],
 ['marksheet-maker','Student Marksheet Maker','Subject-wise marks aur percentage sheet banayein','Education','🎓']
 ];
-items.forEach(function(x){var t={id:x[0],name:x[1],desc:x[2],category:x[3],emoji:x[4],color:'blue',available:true};if(!tools.some(function(z){return z.id===t.id;}))tools.push(t);if(!moreTools.some(function(z){return z.id===t.id;}))moreTools.push(t);});
+items.forEach(function(x){var t={id:x[0],name:x[1],desc:x[2],category:x[3],emoji:x[4],icon:icons.word,color:'blue',available:true};if(!tools.some(function(z){return z.id===t.id;}))tools.push(t);if(!moreTools.some(function(z){return z.id===t.id;}))moreTools.push(t);});
 var previous=getToolForm;
 getToolForm=function(id){
 var x=items.find(function(z){return z[0]===id;});if(!x)return previous(id);
