@@ -104,3 +104,68 @@ show(title,'<p>Document preview generated. Print / Save PDF to download.</p><but
 document.addEventListener('click',function(e){if(e.target.closest('[data-phase2-print]'))printDoc(modalResult.dataset.p2title||'CSC Toolkit Document',modalResult.dataset.p2html||'');});
 renderTools();renderConverters();renderMoreTools();
 })();
+
+(function(){
+'use strict';
+var items=[
+['gst-invoice-calc','GST Invoice Calculator','Taxable amount aur GST rate se invoice total nikalein','Business Tools','🧾'],
+['discount-calc','Discount Calculator','MRP, discount percent aur final price calculate karein','Utilities','🏷️'],
+['simple-interest','Simple Interest Calculator','Principal, rate aur time se simple interest nikalein','Utilities','📈'],
+['compound-interest','Compound Interest Calculator','Annual compounding ke saath maturity amount nikalein','Utilities','💹'],
+['unit-converter','Length & Weight Converter','mm, cm, metre, km, gram aur kg convert karein','Utilities','📏'],
+['electricity-estimator','Electricity Bill Estimator','Units aur per-unit rate se estimated bill nikalein','Utilities','💡'],
+['rent-receipt','House Rent Receipt Maker','Monthly rent receipt print / PDF banayein','Document Makers','🏠'],
+['experience-letter','Experience Letter Maker','Employee experience letter draft karein','Document Makers','📃'],
+['noc-maker','NOC Letter Maker','No Objection Certificate draft karein','Document Makers','📝'],
+['payment-receipt','Payment Receipt Maker','Customer payment receipt generate karein','Business Tools','💳'],
+['quotation-maker','Quotation Maker','Customer ke liye printable quotation banayein','Business Tools','📑'],
+['marksheet-maker','Student Marksheet Maker','Subject-wise marks aur percentage sheet banayein','Education','🎓']
+];
+items.forEach(function(x){var t={id:x[0],name:x[1],desc:x[2],category:x[3],emoji:x[4],color:'blue',available:true};if(!tools.some(function(z){return z.id===t.id;}))tools.push(t);if(!moreTools.some(function(z){return z.id===t.id;}))moreTools.push(t);});
+var previous=getToolForm;
+getToolForm=function(id){
+var x=items.find(function(z){return z[0]===id;});if(!x)return previous(id);
+var h='<form class="tool-form" data-phase3="'+id+'"><p class="privacy-note">Data isi browser mein process hota hai. Generated documents ko use karne se pehle details verify karein.</p>';
+var fields={
+'gst-invoice-calc':[['Business name','text'],['Customer name','text'],['Invoice number','text'],['Taxable amount (₹)','number'],['GST rate (%)','number']],
+'discount-calc':[['Original price (₹)','number'],['Discount (%)','number']],
+'simple-interest':[['Principal (₹)','number'],['Annual rate (%)','number'],['Time (years)','number']],
+'compound-interest':[['Principal (₹)','number'],['Annual rate (%)','number'],['Time (years)','number']],
+'unit-converter':[['Value','number'],['From unit','select-length'],['To unit','select-length']],
+'electricity-estimator':[['Consumed units (kWh)','number'],['Rate per unit (₹)','number'],['Fixed charge (₹)','number']],
+'rent-receipt':[['Tenant name','text'],['Owner name','text'],['Property address','text'],['Rent amount (₹)','number'],['Month / Year','text'],['Payment date','date'],['Payment mode','text']],
+'experience-letter':[['Employee name','text'],['Company name','text'],['Designation','text'],['Start date','date'],['End date','date'],['Performance / remarks','textarea']],
+'noc-maker':[['Applicant name','text'],['Issuing person / organisation','text'],['Purpose','text'],['Reference details','textarea'],['Date','date']],
+'payment-receipt':[['Business name','text'],['Receipt number','text'],['Customer name','text'],['Amount received (₹)','number'],['Payment for','text'],['Payment mode','text'],['Date','date']],
+'quotation-maker':[['Business name','text'],['Customer name','text'],['Quotation number','text'],['Items (one per line: name - amount)','textarea'],['Validity / terms','textarea']],
+'marksheet-maker':[['Student name','text'],['School / Institute','text'],['Class / Exam','text'],['Roll number','text'],['Subject marks (one per line: Subject, obtained, max)','textarea']]
+};
+return h+fields[id].map(function(f,i){var n='v'+i;if(f[1]==='select-length')return '<div class="field"><label>'+f[0]+'</label><select name="'+n+'"><option>mm</option><option>cm</option><option>m</option><option>km</option><option>g</option><option>kg</option></select></div>';return '<div class="field"><label>'+f[0]+'</label>'+(f[1]==='textarea'?'<textarea name="'+n+'" rows="4" '+(i===0?'required':'')+'></textarea>':'<input name="'+n+'" type="'+f[1]+'" '+(i===0?'required':'')+' '+(f[1]==='number'?'min="0" step="0.01"':'')+' >')+'</div>';}).join('')+'<button class="primary-action" type="submit">Generate / Calculate</button></form>';
+};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function result(title,html,printable){modalResult.innerHTML='<div class="phase3-result"><h3>'+esc(title)+'</h3>'+html+(printable?'<button class="primary-action" type="button" data-p3-print>Print / Save PDF</button>':'')+'</div>';modalResult.hidden=false;if(printable){modalResult.dataset.p3title=title;modalResult.dataset.p3html=printable;}}
+function printIt(){var w=window.open('','_blank');if(!w){alert('Print ke liye pop-up allow karein.');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(modalResult.dataset.p3title)+'</title><style>body{font:14px Arial;line-height:1.6;margin:25px;color:#18243a}main{max-width:760px;margin:auto}h1{color:#183d68}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px;text-align:left}@page{size:A4;margin:15mm}</style></head><body>'+modalResult.dataset.p3html+'<script>window.onload=function(){window.print()}<\\/script></body></html>');w.document.close();}
+document.addEventListener('submit',function(ev){
+var f=ev.target.closest('.tool-form[data-phase3]');if(!f)return;ev.preventDefault();ev.stopImmediatePropagation();
+var id=f.dataset.phase3,d=new FormData(f),a=[];for(var i=0;i<20;i++){if(d.has('v'+i))a.push(String(d.get('v'+i)||'').trim());}
+var n=function(i){return Number(a[i]||0);},money=function(x){return '₹'+x.toLocaleString('en-IN',{maximumFractionDigits:2});};
+if(id==='gst-invoice-calc'){var tax=n(3),rate=n(4),gst=tax*rate/100,total=tax+gst;result('GST Invoice Calculation','<p>Taxable amount: <b>'+money(tax)+'</b></p><p>GST ('+rate+'%): <b>'+money(gst)+'</b></p><h3>Total: '+money(total)+'</h3>');return;}
+if(id==='discount-calc'){var save=n(0)*n(1)/100;result('Discount Result','<p>You save: <b>'+money(save)+'</b></p><h3>Final price: '+money(n(0)-save)+'</h3>');return;}
+if(id==='simple-interest'||id==='compound-interest'){var p=n(0),r=n(1)/100,t=n(2),interest=id==='simple-interest'?p*r*t:p*Math.pow(1+r,t)-p;result('Interest Result','<p>Interest: <b>'+money(interest)+'</b></p><h3>Maturity amount: '+money(p+interest)+'</h3>');return;}
+if(id==='unit-converter'){var units={mm:['length',.001],cm:['length',.01],m:['length',1],km:['length',1000],g:['weight',.001],kg:['weight',1]},from=a[1],to=a[2];if(units[from][0]!==units[to][0]){result('Conversion error','<p>Length aur weight units ko aapas mein convert nahi kar sakte.</p>');return;}var converted=n(0)*units[from][1]/units[to][1];result('Converted Value','<h3>'+n(0)+' '+from+' = '+Number(converted.toFixed(6))+' '+to+'</h3>');return;}
+if(id==='electricity-estimator'){var bill=n(0)*n(1)+n(2);result('Estimated Electricity Bill','<p>Energy charge: '+money(n(0)*n(1))+'</p><h3>Estimated total: '+money(bill)+'</h3><small>Actual bill mein slab, fuel surcharge, duty aur other charges alag ho sakte hain.</small>');return;}
+var labels=({
+'rent-receipt':['Tenant','Owner','Property address','Rent amount','Month / Year','Payment date','Payment mode'],
+'experience-letter':['Employee','Company','Designation','Start date','End date','Remarks'],
+'noc-maker':['Applicant','Issuing organisation','Purpose','Reference details','Date'],
+'payment-receipt':['Business','Receipt number','Customer','Amount received','Payment for','Payment mode','Date'],
+'quotation-maker':['Business','Customer','Quotation number','Items','Validity / terms'],
+'marksheet-maker':['Student','Institute','Class / Exam','Roll number','Subject marks']
+})[id],title=items.find(function(x){return x[0]===id;})[1],rows=labels.map(function(l,i){return '<tr><th>'+esc(l)+'</th><td>'+esc(a[i]).replace(/\n/g,'<br>')+'</td></tr>';}).join(''),extra='';
+if(id==='marksheet-maker'){var total=0,max=0,valid=a[4].split(/\n/).map(function(line){var z=line.split(',').map(function(q){return q.trim();});if(z.length!==3)return null;var got=Number(z[1]),m=Number(z[2]);if(!z[0]||!Number.isFinite(got)||!Number.isFinite(m)||m<=0||got<0||got>m)return null;total+=got;max+=m;return '<tr><td>'+esc(z[0])+'</td><td>'+got+'</td><td>'+m+'</td></tr>';}).filter(Boolean);if(!valid.length){result('Check marks','<p>Marks ko is format mein likhein: Subject, obtained, maximum. Har subject ki maximum marks sahi hon.</p>');return;}extra='<h2>Subject-wise Marks</h2><table><tr><th>Subject</th><th>Obtained</th><th>Maximum</th></tr>'+valid.join('')+'</table><h3>Total: '+total+' / '+max+' ('+(total/max*100).toFixed(2)+'%)</h3>';}
+var doc='<main><h1>'+esc(title)+'</h1><table>'+rows+'</table>'+extra+'<p>Generated with CSC Toolkit. Verify details and applicable legal / institutional requirements.</p></main>';
+result(title,'<p>Document ready. Print / Save PDF to download.</p>',doc);
+},true);
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-p3-print]'))printIt();});
+renderTools();renderConverters();renderMoreTools();
+})();
