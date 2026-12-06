@@ -4,12 +4,12 @@
 
 ## Website
 
-- [Home](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/)
-- [Tool catalog](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#tools)
-- [CSC service directory](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#csc-services)
-- [Converters](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#converter)
-- [Plans and subscription](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/#subscription)
-- [Sitemap](https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/sitemap.xml)
+- [Home](https://csc-toolkit--aapake-saath.ar5212773.workers.dev/)
+- [Tool catalog](https://csc-toolkit--aapake-saath.ar5212773.workers.dev/#tools)
+- [CSC service directory](https://csc-toolkit--aapake-saath.ar5212773.workers.dev/#csc-services)
+- [Converters](https://csc-toolkit--aapake-saath.ar5212773.workers.dev/#converter)
+- [Plans and subscription](https://csc-toolkit--aapake-saath.ar5212773.workers.dev/#subscription)
+- [Sitemap](https://csc-toolkit--aapake-saath.ar5212773.workers.dev/sitemap.xml)
 
 ## Tools
 
