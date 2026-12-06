@@ -552,7 +552,15 @@
 
   if (configured) {
     try {
-      supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+      supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storage: window.localStorage,
+          storageKey: 'sb-sldgizsowwxvxwqomqpz-auth-token'
+        }
+      });
       supabase.auth.getSession()
         .then(({ data }) => updateAccount(data.session))
         .catch(error => console.error('Could not restore the Supabase session.', error));
