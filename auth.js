@@ -384,6 +384,43 @@
         isOwner: user?.app_metadata?.role === 'owner'
       };
     },
+    async getWorkspaceCloudData() {
+      if (!supabase) throw new Error('Supabase database configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Cloud sync ke liye pehle login karein.');
+      const { data, error } = await supabase.from('csc_workspace_data')
+        .select('payload, updated_at').eq('user_id', userId).maybeSingle();
+      if (error) throw error;
+      return data || null;
+    },
+    async saveWorkspaceCloudData(payload) {
+      if (!supabase) throw new Error('Supabase database configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user?.id;
+      if (!userId) throw new Error('Cloud sync ke liye pehle login karein.');
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Workspace backup format invalid hai.');
+      if (new TextEncoder().encode(JSON.stringify(payload)).length > 900000) throw new Error('Cloud backup 900 KB se bada hai. Purane records export karke delete karein.');
+      const { data, error } = await supabase.from('csc_workspace_data')
+        .upsert({ user_id: userId, payload, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+        .select('updated_at').single();
+      if (error) throw error;
+      return data;
+    },
+    async getWorkspaceAdminMetrics() {
+      if (!supabase) throw new Error('Supabase database configure nahi hai.');
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (user?.app_metadata?.role !== 'owner') throw new Error('Owner-only dashboard. Access denied.');
+      const { data, error: metricsError } = await supabase.from('csc_workspace_metrics')
+        .select('synced_accounts, receipt_count, ledger_entry_count, crm_contact_count, updated_at')
+        .eq('id', true).single();
+      if (metricsError) throw metricsError;
+      return data;
+    },
     async getOrCreateTrialStart(localStartedAt) {
       if (!supabase) throw new Error('Supabase authentication is not configured.');
       const { data, error } = await supabase.rpc('get_or_create_trial_start', {
