@@ -32,6 +32,15 @@
   const ownerFeedbackRefresh = document.getElementById('ownerFeedbackRefresh');
   const ownerFeedbackList = document.getElementById('ownerFeedbackList');
   const ownerFeedbackStatus = document.getElementById('ownerFeedbackStatus');
+  const ownerUserManagement = document.getElementById('ownerUserManagement');
+  const ownerUsersRefresh = document.getElementById('ownerUsersRefresh');
+  const ownerUserList = document.getElementById('ownerUserList');
+  const ownerUsersStatus = document.getElementById('ownerUsersStatus');
+  const ownerInviteForm = document.getElementById('ownerInviteForm');
+  const ownerInviteName = document.getElementById('ownerInviteName');
+  const ownerInviteEmail = document.getElementById('ownerInviteEmail');
+  const ownerInviteSubmit = document.getElementById('ownerInviteSubmit');
+  const ownerInviteStatus = document.getElementById('ownerInviteStatus');
   const activityStatus = document.getElementById('activityStatus');
   const activityPublicOptIn = document.getElementById('activityPublicOptIn');
   const saveActivityConsentButton = document.getElementById('saveActivityConsent');
@@ -173,6 +182,56 @@
   }
 
   ownerFeedbackRefresh.addEventListener('click', loadOwnerFeedback);
+  async function ownerUserAdminRequest(payload) {
+    if (currentUser?.app_metadata?.role !== 'owner') throw new Error('Owner-only access. Permission denied.');
+    const token = await getAccessToken();
+    const response = await fetch(config.supabaseUrl + '/functions/v1/owner-user-admin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Request failed (' + response.status + ')');
+    return result;
+  }
+
+  async function loadOwnerUsers() {
+    if (currentUser?.app_metadata?.role !== 'owner' || !supabase) { ownerUserList.replaceChildren(); return; }
+    const ownerId = currentUser.id;
+    ownerUsersRefresh.disabled = true;
+    setStatus(ownerUsersStatus, 'Registered users load ho rahe hain...');
+    try {
+      const result = await ownerUserAdminRequest({ action: 'list', page: 1 });
+      if (currentUser?.id !== ownerId || currentUser?.app_metadata?.role !== 'owner') return;
+      ownerUserList.replaceChildren();
+      (result.users || []).forEach(user => {
+        const card = document.createElement('article'); card.className = 'owner-user-card';
+        const identity = document.createElement('div'); identity.className = 'owner-user-identity';
+        const name = document.createElement('strong'); name.textContent = user.name || user.email || 'Unnamed user';
+        const email = document.createElement('span'); email.textContent = user.email || 'Email unavailable'; identity.append(name, email);
+        const meta = document.createElement('div'); meta.className = 'owner-user-meta';
+        const status = document.createElement('span'); status.textContent = user.is_owner ? 'Owner' : (user.confirmed ? 'Active account' : 'Invitation pending');
+        const joined = document.createElement('time'); const date = new Date(user.created_at);
+        joined.textContent = Number.isNaN(date.getTime()) ? '' : 'Joined ' + date.toLocaleDateString();
+        meta.append(status, joined); card.append(identity, meta); ownerUserList.append(card);
+      });
+      setStatus(ownerUsersStatus, (result.users || []).length + ' accounts loaded (first page, up to 100).');
+    } catch (error) { console.error('Could not load owner user list.', error); setStatus(ownerUsersStatus, error.message || 'User list load nahi ho saki.', true); }
+    finally { ownerUsersRefresh.disabled = false; }
+  }
+
+  ownerUsersRefresh.addEventListener('click', loadOwnerUsers);
+  ownerInviteForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (currentUser?.app_metadata?.role !== 'owner') { setStatus(ownerInviteStatus, 'Owner-only access. Permission denied.', true); return; }
+    ownerInviteSubmit.disabled = true; ownerInviteSubmit.textContent = 'Sending invitation...';
+    try {
+      const result = await ownerUserAdminRequest({ action: 'invite', name: ownerInviteName.value.trim(), email: ownerInviteEmail.value.trim() });
+      ownerInviteForm.reset();
+      setStatus(ownerInviteStatus, 'Invitation email request sent to ' + (result.user?.email || 'the user') + '. User ko email se account setup karna hoga.');
+      await loadOwnerUsers();
+    } catch (error) { console.error('Could not invite user.', error); setStatus(ownerInviteStatus, error.message || 'Invitation send nahi ho paya.', true); }
+    finally { ownerInviteSubmit.disabled = false; ownerInviteSubmit.textContent = 'Send invitation'; }
+  });
 
   if (config.siteActivityEnabled !== true) {
     activityPublicOptIn.disabled = true;
@@ -441,8 +500,9 @@
     currentUser = session ? session.user : null;
     const isOwner = currentUser?.app_metadata?.role === 'owner';
     ownerFeedbackInbox.hidden = !isOwner;
-    if (isOwner) loadOwnerFeedback();
-    else ownerFeedbackList.replaceChildren();
+    ownerUserManagement.hidden = !isOwner;
+    if (isOwner) { loadOwnerFeedback(); loadOwnerUsers(); }
+    else { ownerFeedbackList.replaceChildren(); ownerUserList.replaceChildren(); }
     if (currentUser) {
       const metadata = currentUser.user_metadata || {};
       const label = metadata.name || metadata.full_name || currentUser.email || currentUser.phone || 'Account';
