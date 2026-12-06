@@ -13,8 +13,9 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        manifestPlaceholders["hostName"] = "ar5212773-ctrl.github.io"
-        manifestPlaceholders["defaultUrl"] = "https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/"
+        // The app now opens the live Cloudflare-hosted production website.
+        manifestPlaceholders["hostName"] = "csc-toolkit--aapake-saath.ar5212773.workers.dev"
+        manifestPlaceholders["defaultUrl"] = "https://csc-toolkit--aapake-saath.ar5212773.workers.dev/"
     }
 
     compileOptions {
