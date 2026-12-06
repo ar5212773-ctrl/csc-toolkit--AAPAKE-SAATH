@@ -1,10 +1,13 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v16';
+const CACHE_NAME = 'csc-toolkit-shell-v17';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
   './index.html',
+  './updates.json',
+  './update-banner.js?v=20261206-r1',
+  './update-banner.css?v=20261206-r1',
   './offline.html',
   './styles.css?v=20261205-r19',
   './config.js?v=20261203-r14',
@@ -77,6 +80,18 @@ self.addEventListener('fetch', event => {
           const cachedPage = await caches.match(request);
           return cachedPage || await caches.match(OFFLINE_URL);
         })
+    );
+    return;
+  }
+
+  if (url.pathname.endsWith('/updates.json')) {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+        .then(response => {
+          if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+          return response;
+        })
+        .catch(async () => await caches.match(request) || Response.error())
     );
     return;
   }
