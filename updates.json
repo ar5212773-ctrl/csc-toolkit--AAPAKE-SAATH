@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.06.2",
-  "title": "CSC Workspace के 20 नए modules!",
-  "message": "Smart Billing, Income & Expense Tracker, Customer CRM, encrypted Document Vault, Form Autofill, Print Queue, Offline Tasks और official scheme/job/scholarship directories जोड़े गए। पहले से मौजूद OCR, QR, Checklist, Stock, Help और Feedback tools सीधे link किए गए हैं।",
+  "version": "2026.12.06.3",
+  "title": "Cloud Sync और Owner Analytics!",
+  "message": "Ab optional Supabase account sync se Billing, Ledger, CRM, Autofill profile, Print Queue aur Tasks ko account ke saath sync kar sakte hain. Owner-only dashboard mein sirf aggregate synced accounts, receipts, ledger aur CRM counts dikhte hain. Cloud sync default off hai.",
   "date": "6 December 2026"
 }
