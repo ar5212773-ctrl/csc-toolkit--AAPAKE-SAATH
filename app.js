@@ -461,6 +461,7 @@ async function showTool(toolId) {
   modalBody.innerHTML = getToolForm(tool.id);
   modalBody.insertAdjacentHTML('afterbegin', getToolGuide(tool.id));
   if (tool.id === 'smart-ai') setupAiVoiceAndImageControls();
+  modal.classList.toggle('ai-modal-active', tool.id === 'smart-ai');
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
   const firstInput = modalBody.querySelector('input, textarea, select, button');
@@ -706,6 +707,7 @@ function closeModal() {
     cropperImageFile = null;
   }
   modal.hidden = true;
+  modal.classList.remove('ai-modal-active');
   document.body.style.overflow = '';
   if (lastFocusedElement) lastFocusedElement.focus();
 }
@@ -1966,7 +1968,26 @@ document.getElementById('clearServiceFilters').addEventListener('click', () => {
   renderServices();
 });
 document.getElementById('modalClose').addEventListener('click', closeModal);
-document.getElementById('aiFooterButton').addEventListener('click', () => {
+const aiFooterButton = document.getElementById('aiFooterButton');
+let aiButtonShowsTop = false;
+const aiAssistantIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 0 0-4 4v1H7a4 4 0 0 0 0 8h1v1a4 4 0 0 0 8 0v-1h1a4 4 0 0 0 0-8h-1V7a4 4 0 0 0-4-4Z"></path><circle cx="10" cy="11" r=".7"></circle><circle cx="14" cy="11" r=".7"></circle><path d="M9.5 14.5c1.5 1 3.5 1 5 0"></path></svg>';
+const scrollTopIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>';
+function updateAiFooterButton() {
+  const shouldShowTop = window.scrollY > 220;
+  if (shouldShowTop === aiButtonShowsTop) return;
+  aiButtonShowsTop = shouldShowTop;
+  aiFooterButton.classList.toggle('is-scroll-top', shouldShowTop);
+  aiFooterButton.setAttribute('aria-label', shouldShowTop ? 'Scroll to top' : 'Open CSC AI Assistant');
+  aiFooterButton.title = shouldShowTop ? 'Back to top' : 'CSC AI Assistant';
+  aiFooterButton.innerHTML = (shouldShowTop ? scrollTopIcon : aiAssistantIcon) + '<span class="sr-only">' + (shouldShowTop ? 'Back to top' : 'CSC AI Assistant') + '</span>';
+}
+window.addEventListener('scroll', updateAiFooterButton, { passive: true });
+updateAiFooterButton();
+aiFooterButton.addEventListener('click', () => {
+  if (aiButtonShowsTop) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   showTool('smart-ai');
 });
 modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
