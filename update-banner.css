@@ -1,0 +1,21 @@
+/* Red release badge beside the Adarsh Enterprises logo */
+.brand-cluster{position:relative;display:flex;align-items:center;gap:12px;min-width:0;flex:0 0 auto}
+.site-update-badge{display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:5px 9px;border:1px solid #ef4444;border-radius:999px;background:#dc2626;color:#fff;font-size:9px;font-weight:900;letter-spacing:.55px;white-space:nowrap;box-shadow:0 4px 12px rgba(220,38,38,.2);cursor:pointer;animation:site-update-arrive .55s cubic-bezier(.2,.8,.2,1) both}
+.site-update-badge[hidden],.site-update-panel[hidden]{display:none}
+.site-update-pulse{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.65);animation:site-update-pulse 1.6s ease-out infinite}
+.site-update-badge:hover{background:#b91c1c;transform:translateY(-1px)}
+.site-update-panel{position:absolute;z-index:10005;top:calc(100% + 13px);left:0;width:min(330px,calc(100vw - 28px));padding:17px;border:1px solid #fecaca;border-radius:15px;background:#fff;color:#172033;box-shadow:0 18px 48px rgba(70,20,20,.2);animation:site-update-panel-in .24s ease-out both}
+.site-update-panel::before{position:absolute;top:-6px;left:26px;width:11px;height:11px;content:"";transform:rotate(45deg);border-top:1px solid #fecaca;border-left:1px solid #fecaca;background:#fff}
+.site-update-panel-top{display:flex;align-items:center;justify-content:space-between}
+.site-update-label{color:#dc2626;font-size:9px;font-weight:900;letter-spacing:1px}
+.site-update-panel-top button{width:26px;height:26px;border:1px solid #fee2e2;border-radius:7px;background:#fff;color:#991b1b;font-size:19px;line-height:1}
+.site-update-panel h2{margin:10px 0 5px;color:#172033;font-size:16px;letter-spacing:-.3px}
+.site-update-panel p{margin:0;color:#596579;font-size:12px;line-height:1.65}
+.site-update-panel small{display:block;margin-top:9px;color:#9aa3b3;font-size:10px}
+.site-update-read{width:100%;min-height:35px;margin-top:13px;border:0;border-radius:8px;background:#dc2626;color:#fff;font-size:11px;font-weight:800}
+.site-update-read:hover{background:#b91c1c}
+@keyframes site-update-arrive{from{opacity:0;transform:translateY(-7px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes site-update-pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.65)}70%{box-shadow:0 0 0 6px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@keyframes site-update-panel-in{from{opacity:0;transform:translateY(-7px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.brand-cluster{gap:7px}.site-update-badge{min-height:23px;padding:4px 7px;font-size:8px}.site-update-panel{top:calc(100% + 10px);left:0}}
+@media(prefers-reduced-motion:reduce){.site-update-badge,.site-update-pulse,.site-update-panel{animation:none!important}}
