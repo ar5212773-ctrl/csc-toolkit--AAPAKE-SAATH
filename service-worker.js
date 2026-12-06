@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v18';
+const CACHE_NAME = 'csc-toolkit-shell-v19';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
@@ -8,13 +8,13 @@ const APP_SHELL = [
   './updates.json',
   './update-banner.js?v=20261206-r1',
   './update-banner.css?v=20261206-r1',
-  './csc-workspace.js?v=20261206-r1',
-  './csc-workspace.css?v=20261206-r1',
+  './csc-workspace.js?v=20261206-cloud-r1',
+  './csc-workspace.css?v=20261206-cloud-r1',
   './offline.html',
   './styles.css?v=20261205-r19',
   './config.js?v=20261203-r14',
   './ui-preferences.js?v=20261201-r5',
-  './auth.js?v=20261205-r15',
+  './auth.js?v=20261206-cloud-r1',
   './app.js?v=20261206-ai-motion-r2',
   './feature-tools.js?v=20261205-r2',
   './engagement.js?v=20261205-r3',
