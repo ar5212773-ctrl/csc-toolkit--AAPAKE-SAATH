@@ -61,7 +61,7 @@
   <link rel="apple-touch-icon" href="./favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="styles.css?v=20261205-r18">
+  <link rel="stylesheet" href="styles.css?v=20261206-owner-users-r1">
   <link rel="stylesheet" href="update-banner.css?v=20261206-r1">
   <link rel="stylesheet" href="engagement.css?v=20261205-r1">
   <link rel="stylesheet" href="batch-tools.css?v=20261205-r1">
@@ -77,7 +77,7 @@
   
   <script src="config.js?v=20261203-r14" defer></script>
   <script src="ui-preferences.js?v=20261201-r5" defer></script>
-  <script src="auth.js?v=20261206-cloud-r1" defer></script>
+  <script src="auth.js?v=20261206-owner-users-r1" defer></script>
   <script src="app.js?v=20261206-ai-motion-r2" defer></script>
   <script src="feature-tools.js?v=20261205-r2" defer></script>
   <script src="engagement.js?v=20261205-r3" defer></script>
@@ -350,6 +350,17 @@
         </div>
         <div class="feedback-status" id="ownerFeedbackStatus" aria-live="polite" hidden></div>
         <div class="owner-feedback-list" id="ownerFeedbackList"></div>
+      </div>
+      <div class="owner-user-management" id="ownerUserManagement" hidden>
+        <div class="owner-feedback-heading"><div><h3>Owner · User Management</h3><p>Yahan se naye users ko email invitation bhejein aur registered accounts dekhein.</p></div><button class="secondary-action" id="ownerUsersRefresh" type="button">Refresh users</button></div>
+        <form class="owner-invite-form" id="ownerInviteForm">
+          <label class="feedback-field"><span>User ka naam</span><input id="ownerInviteName" name="name" type="text" maxlength="80" autocomplete="name" required placeholder="User ka naam"></label>
+          <label class="feedback-field"><span>User ka email</span><input id="ownerInviteEmail" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com"></label>
+          <button class="primary-action" id="ownerInviteSubmit" type="submit">Send invitation</button>
+        </form>
+        <div class="feedback-status" id="ownerInviteStatus" aria-live="polite" hidden></div>
+        <div class="feedback-status" id="ownerUsersStatus" aria-live="polite" hidden></div>
+        <div class="owner-user-list" id="ownerUserList"></div>
       </div>
       <div class="feedback-status" id="feedbackStatus" aria-live="polite" hidden></div>
       <div class="feedback-status" id="activityStatus" aria-live="polite" hidden></div>
