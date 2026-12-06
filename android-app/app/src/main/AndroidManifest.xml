@@ -42,7 +42,7 @@
                 <data
                     android:scheme="https"
                     android:host="${hostName}"
-                    android:pathPrefix="/csc-toolkit--AAPAKE-SAATH/" />
+                    android:pathPrefix="/" />
             </intent-filter>
         </activity>
 
