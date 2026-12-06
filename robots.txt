@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ar5212773-ctrl.github.io/csc-toolkit--AAPAKE-SAATH/sitemap.xml
+Sitemap: https://csc-toolkit--aapake-saath.ar5212773.workers.dev/sitemap.xml
