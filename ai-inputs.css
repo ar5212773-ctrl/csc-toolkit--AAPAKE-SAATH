@@ -1,1 +1,14 @@
 .ai-input-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}.ai-input-actions .secondary-action{min-height:40px}.ai-image-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px solid var(--border-color,#d9e0ea);border-radius:12px}.ai-image-preview img{width:auto;max-width:180px;max-height:180px;object-fit:contain;border-radius:8px}.ai-image-preview[hidden]{display:none}@media(max-width:600px){.ai-input-actions{align-items:flex-start}.ai-image-preview img{max-width:100%;max-height:220px}}
+
+/* AI assistant: polished launcher and popup motion */
+.ai-footer-button svg{animation:ai-icon-enter .38s cubic-bezier(.2,.8,.2,1) both}
+.ai-footer-button.is-scroll-top{background:linear-gradient(135deg,#16a6a1,#087d91);box-shadow:0 10px 28px rgba(8,125,145,.32)}
+.ai-footer-button.is-scroll-top:hover{box-shadow:0 13px 30px rgba(8,125,145,.4)}
+.ai-footer-button.is-scroll-top svg{animation:ai-arrow-enter .42s cubic-bezier(.2,.9,.25,1.25) both}
+@keyframes ai-icon-enter{from{opacity:0;transform:rotate(-35deg) scale(.55)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes ai-arrow-enter{0%{opacity:0;transform:translateY(9px) scale(.65)}65%{opacity:1;transform:translateY(-2px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.modal-backdrop.ai-modal-active:not([hidden]){animation:ai-backdrop-enter .28s ease-out both}
+.modal-backdrop.ai-modal-active .tool-modal{transform-origin:50% 65%;animation:ai-popup-enter .48s cubic-bezier(.16,1,.3,1) both}
+@keyframes ai-backdrop-enter{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(5px)}}
+@keyframes ai-popup-enter{0%{opacity:0;transform:translateY(28px) scale(.92)}65%{opacity:1;transform:translateY(-4px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.ai-footer-button svg,.ai-footer-button.is-scroll-top svg,.modal-backdrop.ai-modal-active:not([hidden]),.modal-backdrop.ai-modal-active .tool-modal{animation:none!important}}
