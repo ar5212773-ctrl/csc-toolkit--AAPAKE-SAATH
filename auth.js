@@ -602,7 +602,7 @@
       const password = authPasswordInput.value;
       if (authMode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}${window.location.pathname}`
+          redirectTo: 'https://csc-toolkit--aapake-saath.ar5212773.workers.dev/'
         });
         if (error) throw error;
         showMessage('Agar is email se account maujood hai, password reset link bhej diya gaya hai. Inbox aur spam folder check karein.');
@@ -621,7 +621,7 @@
           password,
           options: {
             data: { name: authNameInput.value.trim() },
-            emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+            emailRedirectTo: 'https://csc-toolkit--aapake-saath.ar5212773.workers.dev/'
           }
         });
         if (error) throw error;
@@ -666,7 +666,7 @@
         type: 'signup',
         email,
         options: {
-          emailRedirectTo: `${window.location.origin}${window.location.pathname}`
+          emailRedirectTo: 'https://csc-toolkit--aapake-saath.ar5212773.workers.dev/'
         }
       });
       if (error) throw error;
@@ -691,7 +691,7 @@
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}${window.location.pathname}`
+          redirectTo: 'https://csc-toolkit--aapake-saath.ar5212773.workers.dev/'
         }
       });
       if (error) throw error;
