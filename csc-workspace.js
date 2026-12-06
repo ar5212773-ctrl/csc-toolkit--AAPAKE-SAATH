@@ -2,7 +2,32 @@
 'use strict';
 const K={bill:'ae-bill-v1',ledger:'ae-ledger-v1',crm:'ae-crm-v1',profile:'ae-profile-v1',queue:'ae-printq-v1',tasks:'ae-offline-tasks-v1'};
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},rs=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+let cloudSyncReady=false, cloudSyncBusy=false, cloudSyncTimer=null, applyingCloud=false;
+const CLOUD_OPT_IN='ae-csc-cloud-sync-opt-in-v1';
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(!applyingCloud&&cloudSyncReady)scheduleCloudSave();return true}catch{return false}};
+const cloudEnabled=()=>localStorage.getItem(CLOUD_OPT_IN)==='yes';
+const setCloudStatus=t=>{const e=$('#cwsCloudStatus');if(e)e.textContent=t};
+function localPayload(){return {schema_version:1,bill:get(K.bill,[]),ledger:get(K.ledger,[]),crm:get(K.crm,[]),profile:get(K.profile,{}),queue:get(K.queue,[]),tasks:get(K.tasks,[])}}
+function applyPayload(p){applyingCloud=true;try{put(K.bill,Array.isArray(p.bill)?p.bill:[]);put(K.ledger,Array.isArray(p.ledger)?p.ledger:[]);put(K.crm,Array.isArray(p.crm)?p.crm:[]);put(K.profile,p.profile&&typeof p.profile==='object'?p.profile:{});put(K.queue,Array.isArray(p.queue)?p.queue:[]);put(K.tasks,Array.isArray(p.tasks)?p.tasks:[])}finally{applyingCloud=false}}
+function mergeRows(remote,local){const out=[],seen=new Set();for(const x of [...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])]){const k=JSON.stringify(x);if(!seen.has(k)){seen.add(k);out.push(x)}}return out}
+function mergePayload(remote,local){return {schema_version:1,bill:mergeRows(remote.bill,local.bill).slice(-100),ledger:mergeRows(remote.ledger,local.ledger).slice(-1000),crm:mergeRows(remote.crm,local.crm).slice(-500),profile:{...(remote.profile||{}),...(local.profile||{})},queue:mergeRows(remote.queue,local.queue).slice(-50),tasks:mergeRows(remote.tasks,local.tasks).slice(-100)}}
+async function syncCloud(){
+ const api=window.CSCToolkitAuth;if(!api||!cloudEnabled())return;
+ if(cloudSyncBusy)return;cloudSyncBusy=true;setCloudStatus('Supabase account sync ho raha hai…');
+ try{if(!await api.isAuthenticated())throw new Error('Pehle login karein.');const remote=await api.getWorkspaceCloudData(),local=localPayload();const merged=remote?mergePayload(remote.payload||{},local):local;applyPayload(merged);await api.saveWorkspaceCloudData(merged);cloudSyncReady=true;setCloudStatus('✓ Account se synced · '+new Date().toLocaleTimeString('en-IN'))}
+ catch(e){cloudSyncReady=false;setCloudStatus(e.message||'Cloud sync failed');}
+ finally{cloudSyncBusy=false}
+}
+function scheduleCloudSave(){if(!cloudEnabled()||!cloudSyncReady)return;clearTimeout(cloudSyncTimer);cloudSyncTimer=setTimeout(async()=>{const api=window.CSCToolkitAuth;if(!api)return;try{await api.saveWorkspaceCloudData(localPayload());setCloudStatus('✓ Cloud backup updated · '+new Date().toLocaleTimeString('en-IN'))}catch(e){setCloudStatus('Sync error: '+(e.message||'retry karein'))}},900)}
+function initCloudControls(){
+ const toggle=$('#cwsCloudOptIn'),sync=$('#cwsSyncNow');if(!toggle||!sync)return;
+ toggle.checked=cloudEnabled();
+ toggle.addEventListener('change',async()=>{if(toggle.checked){const api=window.CSCToolkitAuth;if(!api||!await api.isAuthenticated().catch(()=>false)){toggle.checked=false;api?.openLogin();setCloudStatus('Cloud sync enable karne ke liye login karein.');return}localStorage.setItem(CLOUD_OPT_IN,'yes');await syncCloud()}else{localStorage.removeItem(CLOUD_OPT_IN);cloudSyncReady=false;setCloudStatus('Cloud sync off. Local data safe hai; existing cloud backup account mein rahega.')}});
+ sync.addEventListener('click',()=>{if(!cloudEnabled()){setCloudStatus('Pehle cloud sync opt-in enable karein.');return}syncCloud()});
+ window.addEventListener('csc-auth-updated',e=>{if(!e.detail?.userId){cloudSyncReady=false;setCloudStatus('Login karein, phir optional cloud sync enable karein.');return}if(cloudEnabled())syncCloud();else setCloudStatus('Logged in. Cloud sync abhi off hai.')});
+ const api=window.CSCToolkitAuth;if(api&&cloudEnabled())api.isAuthenticated().then(ok=>{if(ok)syncCloud()}).catch(()=>{});
+}
 const items=[
 ['vault','🔐','Document Vault','Passphrase se encrypted files isi device par save karein.','new'],
 ['autofill','📝','Smart Form Autofill','Common details save karke copy/paste karein.','new'],
@@ -34,9 +59,10 @@ schemes:[['MyScheme','https://www.myscheme.gov.in/'],['UMANG','https://web.umang
 function init(){
  const anchor=$('#csc-services');if(!anchor||$('#csc-workspace'))return;
  const sec=document.createElement('section');sec.id='csc-workspace';sec.className='cws-section';
- sec.innerHTML='<div class="section-heading"><div><div class="section-kicker">ADARSH ENTERPRISES · CSC WORKSPACE</div><h2>CSC Business &amp; Productivity <span>Workspace.</span></h2><p class="cws-intro">20 connected modules. Existing features are linked, not duplicated.</p></div><span class="cws-count">20 MODULES</span></div><div class="cws-toolbar"><input id="cwsSearch" type="search" placeholder="Feature search karein..." aria-label="Search workspace"><span id="cwsCount">20 features</span></div><div class="cws-grid" id="cwsGrid">'+items.map((x,i)=>'<article class="cws-card"><div class="cws-icon">'+x[1]+'</div><div class="cws-copy"><h3>'+x[2]+'</h3><p>'+x[3]+'</p><small class="'+(x[4]==='linked'?'linked':'')+'">'+(x[4]==='linked'?'Existing tool · linked':'New workspace module')+'</small></div><button data-cws="'+x[0]+'">Open ↗</button></article>').join('')+'</div><p class="cws-privacy"><b>Privacy:</b> Local modules save data only in this browser/device. Vault files are encrypted before storage. Do not use personal-data features on shared computers. Official portal links are provided; verify latest notices and eligibility on those sites.</p>';
+ sec.innerHTML='<div class="section-heading"><div><div class="section-kicker">ADARSH ENTERPRISES · CSC WORKSPACE</div><h2>CSC Business &amp; Productivity <span>Workspace.</span></h2><p class="cws-intro">20 connected modules. Existing features are linked, not duplicated.</p></div><span class="cws-count">20 MODULES</span></div><div class="cws-toolbar"><input id="cwsSearch" type="search" placeholder="Feature search karein..." aria-label="Search workspace"><span id="cwsCount">20 features</span></div><div class="cws-grid" id="cwsGrid">'+items.map((x,i)=>'<article class="cws-card"><div class="cws-icon">'+x[1]+'</div><div class="cws-copy"><h3>'+x[2]+'</h3><p>'+x[3]+'</p><small class="'+(x[4]==='linked'?'linked':'')+'">'+(x[4]==='linked'?'Existing tool · linked':'New workspace module')+'</small></div><button data-cws="'+x[0]+'">Open ↗</button></article>').join('')+'</div><p class="cws-privacy"><b>Privacy:</b> Local modules save data only in this browser/device. Vault files are encrypted before storage. Do not use personal-data features on shared computers. Official portal links are provided; verify latest notices and eligibility on those sites.</p><div class="cws-cloud-panel"><div><b>☁️ Secure Account Sync</b><small>Optional sync for Billing, Ledger, CRM, Autofill profile, Print Queue and Tasks. Enable only on your personal device. Data is protected by account-level Row Level Security; this is not end-to-end encryption.</small></div><label class="cws-cloud-toggle"><input type="checkbox" id="cwsCloudOptIn"> Enable cloud sync</label><button type="button" class="cws-secondary" id="cwsSyncNow">Sync now</button><span id="cwsCloudStatus" role="status">Cloud sync is off. Data stays on this device.</span></div>';
  anchor.insertAdjacentElement('afterend',sec);
  const modal=document.createElement('div');modal.id='cwsModal';modal.className='cws-modal';modal.hidden=true;modal.innerHTML='<section class="cws-dialog" role="dialog" aria-modal="true"><button class="cws-close" aria-label="Close">×</button><div class="section-kicker">CSC WORKSPACE</div><h2 id="cwsTitle"></h2><div id="cwsBody"></div><p id="cwsStatus" role="status"></p></section>';document.body.append(modal);
+ initCloudControls();
  $('#cwsSearch').oninput=()=>{let q=$('#cwsSearch').value.toLowerCase(),n=0;[...$('#cwsGrid').children].forEach((e,i)=>{e.hidden=!items[i].join(' ').toLowerCase().includes(q);if(!e.hidden)n++});$('#cwsCount').textContent=n+' features'};
  $('#cwsGrid').onclick=e=>{let b=e.target.closest('[data-cws]');if(b)open(b.dataset.cws)};
  modal.onclick=e=>{if(e.target===modal||e.target.closest('.cws-close'))close()};
@@ -107,10 +133,11 @@ function vault(){
  list();
  $('#cwsVault').onsubmit=async e=>{e.preventDefault();let f=e.target.file.files[0],p=e.target.pass.value;if(!f||p.length<10)return msg('File and 10+ character passphrase required.',true);if(f.size>8*1024*1024)return msg('File size limit 8 MB.',true);try{let salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(p,salt),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await f.arrayBuffer()),db=await vaultDB(),tx=db.transaction('files','readwrite');tx.objectStore('files').put({id:crypto.randomUUID(),name:f.name,type:f.type,size:f.size,salt:[...salt],iv:[...iv],data});tx.oncomplete=()=>{db.close();e.target.reset();msg('Encrypted file saved in this browser.');list()};}catch(err){msg('Vault error: '+err.message,true)}};
 }
-function analytics(){
- let bill=get(K.bill,[]),ledger=get(K.ledger,[]),crm=get(K.crm,[]),tasks=get(K.tasks,[]);
- show('Admin Analytics · This device','<p class="cws-note">Privacy-first local report: yeh sirf is browser/device par saved CSC Workspace records count karta hai. Yeh website-wide visitor analytics ya doosre users ka data nahi hai.</p><div class="cws-stats"><div>Receipts <b>'+bill.length+'</b></div><div>Ledger entries <b>'+ledger.length+'</b></div><div>Customer records <b>'+crm.length+'</b></div><div>Pending tasks <b>'+tasks.length+'</b></div></div><button class="cws-secondary" id="cwsBackup">Download local data summary</button>');
- $('#cwsBackup').onclick=()=>download(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),receipts:bill,ledger,customers:crm,tasks},null,2)],{type:'application/json'}),'csc-workspace-summary.json');
+async function analytics(){
+ const api=window.CSCToolkitAuth;
+ show('Admin Analytics · Owner only','<p class="cws-note">Aggregate metrics only. Customer names, phone numbers, receipts and ledger contents are never included in this dashboard.</p><div id="cwsAdminMetrics" class="cws-note">Secure owner access verify ho raha hai…</div><button class="cws-secondary" id="cwsAdminRefresh" type="button">Refresh metrics</button>');
+ const load=async()=>{const el=$('#cwsAdminMetrics');el.textContent='Metrics load ho rahe hain…';try{if(!api)throw new Error('Supabase auth not configured.');const m=await api.getWorkspaceAdminMetrics();el.innerHTML='<div class="cws-stats"><div>Synced accounts <b>'+Number(m.synced_accounts||0)+'</b></div><div>Receipts <b>'+Number(m.receipt_count||0)+'</b></div><div>Ledger entries <b>'+Number(m.ledger_entry_count||0)+'</b></div><div>CRM contacts <b>'+Number(m.crm_contact_count||0)+'</b></div></div><p class="cws-note">Last update: '+esc(new Date(m.updated_at).toLocaleString('en-IN'))+'</p>';msg('Owner authorization verified. Aggregate data only.')}catch(e){el.textContent=e.message||'Owner analytics unavailable.';msg('Owner role required. Supabase Auth app_metadata.role must be owner.',true)}};
+ $('#cwsAdminRefresh').onclick=load;await load();
 }
 function printHtml(html){let w=window.open('','_blank');if(!w)return msg('Popup blocked. Allow popups to print.',true);w.document.write('<!doctype html><meta charset="utf-8"><title>Print</title><style>body{font:16px Arial;padding:25px;color:#111}pre{white-space:pre-wrap}@page{margin:15mm}</style>'+html);w.document.close();w.focus();w.print()}
 function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2500)}
