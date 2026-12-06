@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'csc-toolkit-shell-v21';
+const CACHE_NAME = 'csc-toolkit-shell-v22';
 const OFFLINE_URL = './offline.html';
 const APP_SHELL = [
   './',
@@ -26,13 +26,13 @@ const APP_SHELL = [
   './batch-tools.css?v=20261205-r1',
   './passport-photo-tools.css?v=20261205-r1',
   './ai-inputs.css?v=20261206-r2',
-  './pwa-update.css?v=20261205-r1',
+  './pwa-update.css?v=20261206-premium-pwa-r1',
   './user-experience.css?v=20261205-r1',
   './responsive.css?v=20261205-r2',
   './privacy-consent.js?v=20261205-r1',
   './ads-config.js?v=20261205-r1',
   './ads-loader.js?v=20261205-r1',
-  './pwa.js?v=20261205-update-r2',
+  './pwa.js?v=20261206-premium-pwa-r1',
   './user-experience.js?v=20261205-r1',
   './manifest.json',
   './favicon.png',
@@ -46,7 +46,11 @@ self.addEventListener('message', event => {
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(async cache => {
+        const results = await Promise.allSettled(APP_SHELL.map(asset => cache.add(asset)));
+        const failed = results.filter(result => result.status === 'rejected').length;
+        if (failed) console.warn('CSC Toolkit: ' + failed + ' app-shell asset(s) could not be cached.');
+      })
       .catch(error => {
         console.warn('CSC Toolkit: app shell cache was partially skipped.', error);
       })
