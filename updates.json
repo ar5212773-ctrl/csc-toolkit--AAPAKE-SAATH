@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.06.2",
-  "title": "Owner User Management उपलब्ध!",
-  "message": "Owner account में अब User Management से नए users को email invitation भेजें और registered accounts देखें।",
+  "version": "2026.12.06.3",
+  "title": "Cloudflare Hosting & Security Update",
+  "message": "Website ab Cloudflare Workers par live hai. Hosting, links aur secure owner tools ki settings update ki gayi hain.",
   "date": "6 December 2026"
 }
