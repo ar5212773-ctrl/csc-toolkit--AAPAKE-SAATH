@@ -9,13 +9,10 @@ android {
     defaultConfig {
         applicationId = "in.adarshenterprises.csctoolkit"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
 
-        // The app now opens the live Cloudflare-hosted production website.
-        manifestPlaceholders["hostName"] = "csc-toolkit--aapake-saath.ar5212773.workers.dev"
-        manifestPlaceholders["defaultUrl"] = "https://csc-toolkit--aapake-saath.ar5212773.workers.dev/"
     }
 
     compileOptions {
@@ -39,5 +36,4 @@ android {
 }
 
 dependencies {
-    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.7.4")
 }
