@@ -11,11 +11,39 @@
   const installedStorageKey = 'csc-toolkit-pwa-installed';
 
   function isInstalled() {
-    return isStandalone() || localStorage.getItem(installedStorageKey) === 'true';
+    try { return isStandalone() || localStorage.getItem(installedStorageKey) === 'true'; } catch { return isStandalone(); }
   }
 
   function updateInstallVisibility() {
     installButton.hidden = isLoggedIn || isInstalled();
+  }
+
+  function setupConnectionStatus() {
+    let status = document.getElementById('pwaConnectionStatus');
+    if (!status) {
+      status = document.createElement('div');
+      status.id = 'pwaConnectionStatus';
+      status.className = 'pwa-connection-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.hidden = true;
+      document.body.appendChild(status);
+    }
+    let hideTimer;
+    const render = () => {
+      const offline = !navigator.onLine;
+      status.textContent = offline
+        ? 'You are offline · Saved pages may still be available'
+        : 'Back online · CSC Toolkit is connected';
+      status.classList.toggle('is-offline', offline);
+      status.classList.toggle('is-online', !offline);
+      status.hidden = false;
+      window.clearTimeout(hideTimer);
+      if (!offline) hideTimer = window.setTimeout(() => { status.hidden = true; }, 3200);
+    };
+    window.addEventListener('offline', render);
+    window.addEventListener('online', render);
+    if (!navigator.onLine) render();
   }
 
   function showUpdateNotice() {
@@ -126,6 +154,8 @@
       window.alert('Chrome/Edge menu (⋮) kholein aur “Install CSC Toolkit” ya “Add to Home screen” chunein. Install option na dikhe to page reload karke dobara dekhein.');
     }
   });
+
+  setupConnectionStatus();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', showInstallButton, { once: true });
