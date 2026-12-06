@@ -7,11 +7,18 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#f5f7fb",
   "theme_color": "#f5f7fb",
-  "categories": ["utilities", "productivity", "education"],
+  "categories": [
+    "utilities",
+    "productivity",
+    "education"
+  ],
   "icons": [
     {
       "src": "./favicon.png",
@@ -24,6 +31,44 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open Tools",
+      "short_name": "Tools",
+      "description": "CSC Toolkit online tools",
+      "url": "./#tools",
+      "icons": [
+        {
+          "src": "./favicon.png",
+          "sizes": "200x200"
+        }
+      ]
+    },
+    {
+      "name": "PDF & Photo Converters",
+      "short_name": "Converters",
+      "description": "PDF and photo converters",
+      "url": "./#converter",
+      "icons": [
+        {
+          "src": "./favicon.png",
+          "sizes": "200x200"
+        }
+      ]
+    },
+    {
+      "name": "CSC Services",
+      "short_name": "CSC Services",
+      "description": "CSC service directory",
+      "url": "./#csc-services",
+      "icons": [
+        {
+          "src": "./favicon.png",
+          "sizes": "200x200"
+        }
+      ]
     }
   ]
 }
