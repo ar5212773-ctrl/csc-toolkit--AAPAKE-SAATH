@@ -1,36 +1,38 @@
-# CSC Toolkit Android app
+# Adarsh Enterprises CSC Toolkit — Android app
 
 Package ID: `in.adarshenterprises.csctoolkit`
 
-This project wraps the live CSC Toolkit PWA in an Android Trusted Web Activity (TWA) using Google's Android Browser Helper.
+This Android app uses a Trusted Web Activity (TWA) to open the production CSC Toolkit website hosted on Cloudflare Workers:
+
+`https://csc-toolkit--aapake-saath.ar5212773.workers.dev/`
+
+The app therefore uses the same live website, Supabase authentication, user accounts, AI backend, and tools. It does not create a second user database.
 
 ## Build a test APK
 
-1. Open the repository on GitHub.
+1. Open this repository on GitHub.
 2. Select **Actions**.
 3. Select **Build CSC Toolkit Android APK**.
-4. Click **Run workflow** and confirm.
+4. Click **Run workflow** (or wait for the build triggered by an Android app change).
 5. When the run succeeds, open the run and download the `csc-toolkit-debug-apk` artifact.
 6. Extract the ZIP and install `app-debug.apk` on an Android test phone.
 
-The debug APK uses a debug application ID ending in `.debug`. The Play Store package ID remains `in.adarshenterprises.csctoolkit`.
+The debug APK uses the application ID `in.adarshenterprises.csctoolkit.debug`. The release package ID remains `in.adarshenterprises.csctoolkit`.
 
-## Important: website verification is not configured yet
+## Full-screen verification
 
-A TWA needs a Digital Asset Links file at:
+For verified full-screen TWA mode, Android requires a Digital Asset Links file at:
 
-`https://ar5212773-ctrl.github.io/.well-known/assetlinks.json`
+`https://csc-toolkit--aapake-saath.ar5212773.workers.dev/.well-known/assetlinks.json`
 
-The current website is a GitHub Pages **project site** under the path `/csc-toolkit--AAPAKE-SAATH/`. A `.well-known/assetlinks.json` file inside this repository would be served under that project path, not at the origin-root URL required by Android. Therefore, the first test build may open in a browser Custom Tab rather than verified full-screen TWA mode.
+It must contain the exact package ID and SHA-256 signing-certificate fingerprint for the APK being installed. Do not use a guessed fingerprint. Until the correct file is published, Android Browser Helper may show the site in a browser Custom Tab rather than verified full-screen mode.
 
-Before Play Store release, connect a custom domain to the website or arrange an origin-root GitHub Pages site, then publish the correct `assetlinks.json` containing the Play App Signing SHA-256 fingerprint. Do not put a guessed fingerprint in that file.
+The debug build has its own debug signing certificate and package suffix. A Play Store release uses a different package/certificate identity and needs its own matching Digital Asset Links entry.
 
 ## Play Store release
 
-New Google Play apps must be uploaded as a signed Android App Bundle (AAB), not just a debug APK. Create and securely back up a release keystore. Never commit the keystore or passwords to GitHub. Configure repository Actions secrets before adding the signed-release workflow.
-
-Also complete Play Console app content, privacy policy, Data safety, content rating, app access instructions, screenshots, and required testing/review declarations. Publishing is subject to Google's review and is not guaranteed.
+A Play Store release needs a signed Android App Bundle (AAB), a securely backed-up release keystore, Play Console setup, privacy/Data safety declarations, content rating, screenshots, testing, and review. Never commit signing keys or passwords to GitHub. Publishing is subject to Google Play review.
 
 ## Website and offline behavior
 
-The Android package displays the live website. It does not bundle all website source code. Online login, AI, payments, and server-backed tools need an internet connection. The website's service worker controls which pages/resources may be available offline.
+The app opens the live website; it does not bundle all website source code. An internet connection is required for the live site, login, Google Sign-In, AI, and server-backed tools. Some website pages/resources may be available offline through the existing service worker cache.
