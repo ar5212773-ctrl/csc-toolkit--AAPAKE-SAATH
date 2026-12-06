@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.06.3",
-  "title": "Cloud Sync और Owner Analytics!",
-  "message": "Ab optional Supabase account sync se Billing, Ledger, CRM, Autofill profile, Print Queue aur Tasks ko account ke saath sync kar sakte hain. Owner-only dashboard mein sirf aggregate synced accounts, receipts, ledger aur CRM counts dikhte hain. Cloud sync default off hai.",
+  "version": "2026.12.06.2",
+  "title": "Owner User Management उपलब्ध!",
+  "message": "Owner account में अब User Management से नए users को email invitation भेजें और registered accounts देखें।",
   "date": "6 December 2026"
 }
