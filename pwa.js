@@ -7,6 +7,16 @@
   let installPrompt = null;
   let waitingWorker = null;
   let refreshing = false;
+  let isLoggedIn = false;
+  const installedStorageKey = 'csc-toolkit-pwa-installed';
+
+  function isInstalled() {
+    return isStandalone() || localStorage.getItem(installedStorageKey) === 'true';
+  }
+
+  function updateInstallVisibility() {
+    installButton.hidden = isLoggedIn || isInstalled();
+  }
 
   function showUpdateNotice() {
     let notice = document.getElementById('pwaUpdateNotice');
@@ -32,7 +42,22 @@
     window.navigator.standalone === true;
 
   function showInstallButton() {
-    if (!isStandalone()) installButton.hidden = false;
+    updateInstallVisibility();
+  }
+
+  window.addEventListener('csc-auth-updated', event => {
+    isLoggedIn = Boolean(event.detail?.userId);
+    updateInstallVisibility();
+  });
+
+  // auth.js loads before this file; read the restored Supabase session as well.
+  if (window.CSCToolkitAuth?.isAuthenticated) {
+    window.CSCToolkitAuth.isAuthenticated()
+      .then(authenticated => {
+        isLoggedIn = Boolean(authenticated);
+        updateInstallVisibility();
+      })
+      .catch(() => updateInstallVisibility());
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -72,13 +97,13 @@
 
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
-    installButton.hidden = true;
-    installButton.textContent = 'App installed';
+    try { localStorage.setItem(installedStorageKey, 'true'); } catch {}
+    updateInstallVisibility();
   });
 
   installButton.addEventListener('click', async () => {
-    if (isStandalone()) {
-      installButton.hidden = true;
+    if (isLoggedIn || isInstalled()) {
+      updateInstallVisibility();
       return;
     }
 
