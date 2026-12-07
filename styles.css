@@ -671,3 +671,7 @@ html[data-theme="dark"] .category-row .chip-count{background:rgba(255,255,255,.1
 @media(max-width:700px){.owner-invite-form{grid-template-columns:1fr}.owner-user-card{align-items:flex-start;flex-direction:column}.owner-user-meta{text-align:left}}
 html[data-theme="dark"] .owner-user-management{background:#151f30;border-color:#334158}
 html[data-theme="dark"] .owner-user-card{background:#1c293d;border-color:#34435a}
+.spotify-auth-button { width: 100%; min-height: 44px; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 11px; border: 1px solid #1ed760; border-radius: 7px; background: #1ed760; color: #101010; font-size: 13px; font-weight: 700; transition: background-color .15s, transform .15s, box-shadow .15s; }
+.spotify-auth-button:hover { background: #1fdf64; box-shadow: 0 2px 8px rgba(30,215,96,.25); transform: translateY(-1px); }
+.spotify-auth-button:disabled { cursor: wait; opacity: .7; }
+.spotify-mark { width: 20px; height: 20px; flex: 0 0 20px; }
