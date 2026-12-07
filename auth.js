@@ -699,7 +699,7 @@
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: 'https://csc-toolkit--aapake-saath.ar5212773.workers.dev/'
+          redirectTo: window.location.origin + window.location.pathname
         }
       });
       if (error) throw error;
