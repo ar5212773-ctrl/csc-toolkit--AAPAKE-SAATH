@@ -561,10 +561,13 @@
           storageKey: 'sb-sldgizsowwxvxwqomqpz-auth-token'
         }
       });
-      supabase.auth.getSession()
-        .then(({ data }) => updateAccount(data.session))
-        .catch(error => console.error('Could not restore the Supabase session.', error));
+      // Subscribe first. Supabase emits INITIAL_SESSION after it has restored
+      // persisted storage / processed the OAuth callback. Guard the fallback
+      // getSession() result so a stale initial read cannot overwrite a newer
+      // SIGNED_IN or INITIAL_SESSION event with null.
+      let authEventVersion = 0;
       supabase.auth.onAuthStateChange((event, session) => {
+        authEventVersion += 1;
         updateAccount(session);
         if (event === 'PASSWORD_RECOVERY') {
           setAuthMode('recovery');
@@ -574,6 +577,13 @@
           authPasswordInput.focus();
         }
       });
+      const initialAuthEventVersion = authEventVersion;
+      supabase.auth.getSession()
+        .then(({ data, error }) => {
+          if (error) throw error;
+          if (authEventVersion === initialAuthEventVersion) updateAccount(data.session);
+        })
+        .catch(error => console.error('Could not restore the Supabase session.', error));
     } catch (error) {
       console.error('Could not initialize Supabase authentication.', error);
     }
