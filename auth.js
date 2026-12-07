@@ -25,7 +25,7 @@
   const authLoginTab = document.getElementById('authLoginTab');
   const authSignupTab = document.getElementById('authSignupTab');
   const googleAuthButton = document.getElementById('googleAuthButton');
-  const spotifyAuthButton = document.getElementById('spotifyAuthButton');
+  const githubAuthButton = document.getElementById('githubAuthButton');
   const feedbackForm = document.getElementById('feedbackForm');
   const feedbackStatus = document.getElementById('feedbackStatus');
   const feedbackSubmit = document.getElementById('feedbackSubmit');
@@ -721,24 +721,24 @@
     }
   });
 
-  spotifyAuthButton?.addEventListener('click', async () => {
+  githubAuthButton?.addEventListener('click', async () => {
     if (!configured || !supabase) {
       showMessage('Supabase settings load nahi hui hain. config.js settings check karein.', true);
       return;
     }
-    spotifyAuthButton.disabled = true;
+    githubAuthButton.disabled = true;
     try {
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'spotify',
+        provider: 'github',
         options: {
           redirectTo: window.location.origin + window.location.pathname
         }
       });
       if (error) throw error;
     } catch (error) {
-      console.error('Spotify sign-in request failed.', error);
-      showMessage(`Spotify login nahi ho paya: ${authErrorMessage(error)}`, true);
-      spotifyAuthButton.disabled = false;
+      console.error('GitHub sign-in request failed.', error);
+      showMessage(`GitHub login nahi ho paya: ${authErrorMessage(error)}`, true);
+      githubAuthButton.disabled = false;
     }
   });
 
