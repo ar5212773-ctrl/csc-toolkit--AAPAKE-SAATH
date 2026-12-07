@@ -610,7 +610,7 @@
       const password = authPasswordInput.value;
       if (authMode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: 'https://csc-toolkit--aapake-saath.ar5212773.workers.dev/'
+          redirectTo: window.location.origin + window.location.pathname
         });
         if (error) throw error;
         showMessage('Agar is email se account maujood hai, password reset link bhej diya gaya hai. Inbox aur spam folder check karein.');
