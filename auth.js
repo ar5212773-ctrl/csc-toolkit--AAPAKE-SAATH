@@ -25,6 +25,7 @@
   const authLoginTab = document.getElementById('authLoginTab');
   const authSignupTab = document.getElementById('authSignupTab');
   const googleAuthButton = document.getElementById('googleAuthButton');
+  const spotifyAuthButton = document.getElementById('spotifyAuthButton');
   const feedbackForm = document.getElementById('feedbackForm');
   const feedbackStatus = document.getElementById('feedbackStatus');
   const feedbackSubmit = document.getElementById('feedbackSubmit');
@@ -717,6 +718,27 @@
       console.error('Google sign-in request failed.', error);
       showMessage(`Google login nahi ho paya: ${authErrorMessage(error)}`, true);
       googleAuthButton.disabled = false;
+    }
+  });
+
+  spotifyAuthButton?.addEventListener('click', async () => {
+    if (!configured || !supabase) {
+      showMessage('Supabase settings load nahi hui hain. config.js settings check karein.', true);
+      return;
+    }
+    spotifyAuthButton.disabled = true;
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'spotify',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error('Spotify sign-in request failed.', error);
+      showMessage(`Spotify login nahi ho paya: ${authErrorMessage(error)}`, true);
+      spotifyAuthButton.disabled = false;
     }
   });
 
