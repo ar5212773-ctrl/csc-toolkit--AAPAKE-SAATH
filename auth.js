@@ -592,6 +592,113 @@
     accountButton.dataset.unconfigured = 'true';
   }
 
+
+  // QR login: PC creates a short-lived request; the owner approves it from email.
+  const qrLoginButton = document.getElementById('qrLoginButton');
+  const qrLoginResult = document.getElementById('qrLoginResult');
+  const qrLoginCanvas = document.getElementById('qrLoginCanvas');
+  const qrLoginStatus = document.getElementById('qrLoginStatus');
+  const qrLoginExpiry = document.getElementById('qrLoginExpiry');
+  const qrLoginCancel = document.getElementById('qrLoginCancel');
+  let qrPollTimer = null;
+  let qrPollToken = null;
+  let qrRequestToken = null;
+  let qrPollBusy = false;
+
+  function stopQrPolling() {
+    if (qrPollTimer) window.clearInterval(qrPollTimer);
+    qrPollTimer = null;
+    qrPollToken = null;
+    qrRequestToken = null;
+    qrPollBusy = false;
+  }
+
+  async function pollQrLogin() {
+    if (!qrPollToken || qrPollBusy || !supabase) return;
+    qrPollBusy = true;
+    try {
+      const response = await fetch(config.supabaseUrl + '/functions/v1/qr-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: config.supabaseAnonKey },
+        body: JSON.stringify({ action: 'status', poll_token: qrPollToken })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'QR login status check nahi ho saka.');
+      if (result.status === 'approved' && result.token_hash) {
+        stopQrPolling();
+        qrLoginStatus.textContent = 'Approval mil gaya. Login complete ho raha hai...';
+        const { data, error } = await supabase.auth.verifyOtp({ token_hash: result.token_hash, type: 'magiclink' });
+        if (error) throw error;
+        if (data.session) {
+          updateAccount(data.session);
+          qrLoginStatus.textContent = 'Login successful! Aapka account khul gaya hai.';
+          qrLoginTitle.textContent = 'Login complete';
+          qrLoginCanvas.replaceChildren();
+          qrLoginCancel.textContent = 'Close';
+        } else {
+          throw new Error('Supabase ne login session return nahi ki.');
+        }
+      } else if (['rejected', 'expired', 'consumed'].includes(result.status)) {
+        stopQrPolling();
+        qrLoginStatus.textContent = result.status === 'rejected' ? 'Login request reject kar di gayi.' : 'QR Login expire ho gaya. Naya QR banayein.';
+        qrLoginTitle.textContent = 'QR Login band';
+        qrLoginCanvas.replaceChildren();
+        qrLoginCancel.textContent = 'Close';
+      }
+    } catch (error) {
+      console.error('QR login polling failed.', error);
+      qrLoginStatus.textContent = error.message || 'QR login check nahi ho saka.';
+      stopQrPolling();
+    } finally {
+      qrPollBusy = false;
+    }
+  }
+
+  qrLoginButton?.addEventListener('click', async () => {
+    if (!configured || !supabase) { showMessage('Supabase setup available nahi hai.', true); return; }
+    qrLoginButton.disabled = true;
+    qrLoginButton.textContent = 'QR ban raha hai...';
+    qrLoginResult.hidden = false;
+    qrLoginCanvas.replaceChildren();
+    qrLoginStatus.textContent = 'Secure login request banayi ja rahi hai...';
+    try {
+      if (typeof window.QRCode !== 'function') throw new Error('QR library load nahi hui. Page refresh karke dobara try karein.');
+      const response = await fetch(config.supabaseUrl + '/functions/v1/qr-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: config.supabaseAnonKey },
+        body: JSON.stringify({ action: 'create' })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'QR login request nahi ban saki.');
+      stopQrPolling();
+      qrPollToken = result.poll_token;
+      qrRequestToken = result.request_id;
+      new window.QRCode(qrLoginCanvas, {
+        text: result.qr_url,
+        width: 220, height: 220,
+        colorDark: '#17233c', colorLight: '#ffffff',
+        correctLevel: window.QRCode.CorrectLevel.M
+      });
+      qrLoginTitle.textContent = 'Mobile se QR scan karein';
+      qrLoginStatus.textContent = 'Approval email ' + (result.email || 'registered email') + ' par bhej diya gaya hai. Email kholkar Approve Login dabayein.';
+      qrLoginExpiry.textContent = 'Yeh QR 2 minute mein expire hoga.';
+      qrPollTimer = window.setInterval(pollQrLogin, 2500);
+      pollQrLogin();
+    } catch (error) {
+      console.error('Could not create QR login.', error);
+      qrLoginStatus.textContent = error.message || 'QR login start nahi ho saka.';
+    } finally {
+      qrLoginButton.disabled = false;
+      qrLoginButton.textContent = 'Login with QR Code';
+    }
+  });
+  qrLoginCancel?.addEventListener('click', () => {
+    stopQrPolling();
+    qrLoginResult.hidden = true;
+    qrLoginCanvas.replaceChildren();
+    qrLoginCancel.textContent = 'Cancel QR Login';
+  });
+
   accountButton.addEventListener('click', () => {
     if (currentUser) {
       if (!window.confirm('Kya aap CSC Toolkit se logout karna chahte hain?')) return;
