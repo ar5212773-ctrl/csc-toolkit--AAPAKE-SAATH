@@ -77,6 +77,7 @@
   
   <script src="config.js?v=20261203-r14" defer></script>
   <script src="ui-preferences.js?v=20261201-r5" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="auth.js?v=20261207-github-auth-r1" defer></script>
   <script src="app.js?v=20261206-ai-motion-r2" defer></script>
   <script src="feature-tools.js?v=20261205-r2" defer></script>
@@ -472,6 +473,19 @@
           Continue with GitHub
         </button>
         <p class="auth-google-note">GitHub se pehli baar login karne par account automatically create ho sakta hai.</p>
+        <div class="auth-divider"><span>ya</span></div>
+        <section class="qr-login-panel" aria-labelledby="qrLoginHeading">
+          <h3 id="qrLoginHeading">QR Code se Login</h3>
+          <p>Computer par QR banayein, mobile se scan karein aur email par login approve karein.</p>
+          <button class="secondary-action qr-login-start" id="qrLoginButton" type="button"> <span aria-hidden="true">▦</span> Login with QR Code</button>
+          <div class="qr-login-result" id="qrLoginResult" hidden>
+            <div id="qrLoginCanvas" class="qr-login-canvas" aria-label="QR login code"></div>
+            <strong id="qrLoginTitle">Mobile se scan karein</strong>
+            <p id="qrLoginStatus" role="status" aria-live="polite">Email approval ka wait ho raha hai.</p>
+            <small id="qrLoginExpiry"></small>
+            <button class="auth-resend" id="qrLoginCancel" type="button">Cancel QR Login</button>
+          </div>
+        </section>
       </div>
       <div class="auth-message" id="authMessage" aria-live="polite" hidden></div>
       <button class="auth-resend" id="resendConfirmationButton" type="button" hidden>Confirmation email resend karein</button>
