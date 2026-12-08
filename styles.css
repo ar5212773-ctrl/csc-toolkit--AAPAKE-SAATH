@@ -675,3 +675,17 @@ html[data-theme="dark"] .owner-user-card{background:#1c293d;border-color:#34435a
 .github-auth-button:hover { background: #32383f; box-shadow: 0 2px 8px rgba(36,41,47,.2); transform: translateY(-1px); }
 .github-auth-button:disabled { cursor: wait; opacity: .7; }
 .github-mark { width: 20px; height: 20px; flex: 0 0 20px; }
+
+/* Secure QR login panel */
+.qr-login-panel{margin:16px 0 4px;padding:16px;border:1px solid var(--line,#e9edf4);border-radius:14px;background:var(--bg,#f7f8fb);text-align:center}
+.qr-login-panel h3{margin:0 0 6px;font-size:16px;color:var(--ink,#17233c)}
+.qr-login-panel>p,.qr-login-result p{margin:0 0 12px;color:var(--muted,#78839a);font-size:13px;line-height:1.5}
+.qr-login-start{width:100%;min-height:44px}
+.qr-login-result{margin-top:14px;display:grid;justify-items:center;gap:9px}
+.qr-login-result[hidden]{display:none!important}
+.qr-login-canvas{padding:10px;background:#fff;border-radius:12px;min-height:20px}
+.qr-login-canvas img,.qr-login-canvas canvas{display:block;max-width:100%;height:auto}
+.qr-login-result strong{font-size:14px}
+.qr-login-result p{margin:0}
+.qr-login-result small{color:var(--muted,#78839a)}
+html[data-theme="dark"] .qr-login-panel{background:#151f30;border-color:#334158}
