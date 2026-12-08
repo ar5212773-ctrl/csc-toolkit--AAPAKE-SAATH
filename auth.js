@@ -606,13 +606,13 @@
   const isInstalledApp = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
   if (appQrLinkTools && isInstalledApp) appQrLinkTools.hidden = false;
 
-  function stopAppQrCamera() {
+  function stopAppQrCamera(keepVisible = false) {
     if (appQrScannerInstance) {
       const scanner = appQrScannerInstance;
       appQrScannerInstance = null;
       scanner.stop().catch(() => {}).finally(() => scanner.clear().catch(() => {}));
     }
-    if (appQrScannerWrap) appQrScannerWrap.hidden = true;
+    if (appQrScannerWrap && !keepVisible) appQrScannerWrap.hidden = true;
     if (appQrScanButton) appQrScanButton.disabled = false;
   }
 
@@ -667,10 +667,20 @@
             return;
           }
           appQrScanHandled = true;
-          appQrScannerStatus.textContent = 'QR scan ho gaya. Secure login page khol rahe hain...';
           target.hash = '';
-          stopAppQrCamera();
-          window.location.assign(target.toString());
+          stopAppQrCamera(true);
+          appQrScannerStatus.replaceChildren(document.createTextNode('QR scan ho gaya. Login page kholne ke liye neeche button dabayein.'));
+          const openLoginButton = document.createElement('button');
+          openLoginButton.type = 'button';
+          openLoginButton.className = 'secondary-action';
+          openLoginButton.textContent = 'Open Secure Login Page';
+          openLoginButton.style.cssText = 'display:block;width:100%;margin-top:10px';
+          openLoginButton.addEventListener('click', () => {
+            openLoginButton.disabled = true;
+            openLoginButton.textContent = 'Login page khul raha hai...';
+            window.location.href = target.toString();
+          }, { once: true });
+          appQrScannerStatus.append(openLoginButton);
         },
         () => {}
       );
