@@ -595,6 +595,79 @@
   }
 
 
+  // In-app camera QR scanner is intentionally shown only in the installed PWA.
+  const appQrLinkTools = document.getElementById('appQrLinkTools');
+  const appQrScanButton = document.getElementById('appQrScanButton');
+  const appQrScannerWrap = document.getElementById('appQrScannerWrap');
+  const appQrScannerStatus = document.getElementById('appQrScannerStatus');
+  const appQrScannerClose = document.getElementById('appQrScannerClose');
+  let appQrScannerInstance = null;
+  let appQrScannerLoading = null;
+  const isInstalledApp = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (appQrLinkTools && isInstalledApp) appQrLinkTools.hidden = false;
+
+  function stopAppQrCamera() {
+    if (appQrScannerInstance) {
+      const scanner = appQrScannerInstance;
+      appQrScannerInstance = null;
+      scanner.stop().catch(() => {}).finally(() => scanner.clear().catch(() => {}));
+    }
+    if (appQrScannerWrap) appQrScannerWrap.hidden = true;
+    if (appQrScanButton) appQrScanButton.disabled = false;
+  }
+
+  async function loadAppQrScanner() {
+    if (window.Html5Qrcode) return;
+    if (!appQrScannerLoading) {
+      appQrScannerLoading = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+        script.async = true;
+        script.onload = () => window.Html5Qrcode ? resolve() : reject(new Error('Camera scanner load nahi hua.'));
+        script.onerror = () => reject(new Error('QR scanner library load nahi hui. Internet check karein.'));
+        document.head.append(script);
+      });
+    }
+    return appQrScannerLoading;
+  }
+
+  appQrScanButton?.addEventListener('click', async () => {
+    if (!isInstalledApp) return;
+    appQrScanButton.disabled = true;
+    appQrScannerWrap.hidden = false;
+    appQrScannerStatus.textContent = 'Camera permission ka wait ho raha hai...';
+    try {
+      await loadAppQrScanner();
+      appQrScannerInstance = new window.Html5Qrcode('appQrScanner');
+      await appQrScannerInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 230, height: 230 }, aspectRatio: 1 },
+        async decodedText => {
+          let target;
+          try { target = new URL(decodedText); } catch { throw new Error('Yeh valid CSC Toolkit QR code nahi hai.'); }
+          const token = target.searchParams.get('qr_login');
+          if (!token || target.origin !== window.location.origin) {
+            appQrScannerStatus.textContent = 'Yeh CSC Toolkit account-link QR nahi hai. Sahi QR scan karein.';
+            return;
+          }
+          stopAppQrCamera();
+          appQrScannerStatus.textContent = 'QR scan ho gaya. Account link page khul raha hai...';
+          target.hash = '';
+          window.location.assign(target.toString());
+        },
+        () => {}
+      );
+      appQrScannerStatus.textContent = 'Computer par dikh raha CSC Toolkit QR camera ke saamne rakhein.';
+    } catch (error) {
+      appQrScannerStatus.textContent = error.message || 'Camera start nahi ho saka. Camera permission allow karein.';
+      stopAppQrCamera();
+    }
+  });
+  appQrScannerClose?.addEventListener('click', stopAppQrCamera);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAppQrCamera();
+  });
+
   // QR login: computer displays a short-lived QR; an authenticated phone approves it.
   const qrLoginButton = document.getElementById('qrLoginButton');
   const qrLoginResult = document.getElementById('qrLoginResult');
