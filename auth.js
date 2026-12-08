@@ -549,6 +549,7 @@
         isOwner: currentUser?.app_metadata?.role === 'owner'
       }
     }));
+    if (currentUser && new URLSearchParams(window.location.search).has('qr_login')) closeAuth();
     renderMobileQrApproval();
   }
 
@@ -616,7 +617,7 @@
     if (!mobileQrPanel) {
       mobileQrPanel = document.createElement('section');
       mobileQrPanel.id = 'mobileQrApproval';
-      mobileQrPanel.style.cssText = 'position:fixed;inset:0;z-index:10050;background:#f4f6fb;display:grid;place-items:center;padding:22px;font-family:Arial,sans-serif;color:#17233c';
+      mobileQrPanel.style.cssText = 'position:fixed;inset:0;z-index:5;background:#f4f6fb;display:grid;place-items:center;padding:22px;font-family:Arial,sans-serif;color:#17233c';
       mobileQrPanel.innerHTML = '<main style="background:#fff;width:min(100%,420px);padding:28px;border-radius:20px;box-shadow:0 14px 50px #17233c20;text-align:center"><div style="font-size:38px;margin-bottom:12px">▦</div><h2 style="margin:0 0 10px">CSC Toolkit Login</h2><p id="mobileQrMessage" style="line-height:1.6">Secure login request verify ho rahi hai...</p><button id="mobileQrApprove" style="display:none;width:100%;padding:14px;border:0;border-radius:12px;background:#6853e8;color:white;font-weight:700;font-size:16px">Confirm Login</button><p id="mobileQrStatus" role="status" style="margin-top:16px"></p></main>';
       document.body.append(mobileQrPanel);
     }
