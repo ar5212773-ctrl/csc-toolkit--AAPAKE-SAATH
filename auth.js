@@ -631,8 +631,10 @@
     return appQrScannerLoading;
   }
 
+  let appQrScanHandled = false;
   appQrScanButton?.addEventListener('click', async () => {
-    if (!isInstalledApp) return;
+    if (!isInstalledApp || appQrScannerInstance) return;
+    appQrScanHandled = false;
     appQrScanButton.disabled = true;
     appQrScannerWrap.hidden = false;
     appQrScannerStatus.textContent = 'Camera permission ka wait ho raha hai...';
@@ -641,23 +643,38 @@
       appQrScannerInstance = new window.Html5Qrcode('appQrScanner');
       await appQrScannerInstance.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 230, height: 230 }, aspectRatio: 1 },
-        async decodedText => {
+        { fps: 12, qrbox: { width: 230, height: 230 }, aspectRatio: 1 },
+        decodedText => {
+          if (appQrScanHandled) return;
           let target;
-          try { target = new URL(decodedText); } catch { throw new Error('Yeh valid CSC Toolkit QR code nahi hai.'); }
-          const token = target.searchParams.get('qr_login');
-          if (!token || target.origin !== window.location.origin) {
-            appQrScannerStatus.textContent = 'Yeh CSC Toolkit account-link QR nahi hai. Sahi QR scan karein.';
+          try { target = new URL(decodedText); } catch {
+            appQrScannerStatus.textContent = 'QR padha gaya, lekin link valid nahi hai. Computer wala QR dobara scan karein.';
             return;
           }
-          stopAppQrCamera();
-          appQrScannerStatus.textContent = 'QR scan ho gaya. Account link page khul raha hai...';
+          const token = target.searchParams.get('qr_login');
+          // The computer QR is deliberately hosted on the canonical Worker URL.
+          // The installed PWA may itself have been installed from another origin,
+          // so comparing against window.location.origin incorrectly rejects it.
+          const trustedOrigins = new Set([
+            'https://csc-toolkit--aapake-saath.ar5212773.workers.dev',
+            'https://ar5212773-ctrl.github.io'
+          ]);
+          const isToolkitPage = target.origin === 'https://ar5212773-ctrl.github.io'
+            ? target.pathname.startsWith('/csc-toolkit--AAPAKE-SAATH/')
+            : target.origin === 'https://csc-toolkit--aapake-saath.ar5212773.workers.dev';
+          if (!token || !trustedOrigins.has(target.origin) || !isToolkitPage) {
+            appQrScannerStatus.textContent = 'Yeh CSC Toolkit login QR nahi hai. Computer par naya QR generate karke scan karein.';
+            return;
+          }
+          appQrScanHandled = true;
+          appQrScannerStatus.textContent = 'QR scan ho gaya. Secure login page khol rahe hain...';
           target.hash = '';
+          stopAppQrCamera();
           window.location.assign(target.toString());
         },
         () => {}
       );
-      appQrScannerStatus.textContent = 'Computer par dikh raha CSC Toolkit QR camera ke saamne rakhein.';
+      appQrScannerStatus.textContent = 'Camera ready hai. Computer screen par dikh raha QR box ke andar laayein.';
     } catch (error) {
       appQrScannerStatus.textContent = error.message || 'Camera start nahi ho saka. Camera permission allow karein.';
       stopAppQrCamera();
