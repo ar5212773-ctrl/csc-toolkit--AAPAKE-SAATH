@@ -707,7 +707,7 @@
         correctLevel: window.QRCode.CorrectLevel.M
       });
       qrLoginTitle.textContent = 'Mobile se QR scan karein';
-      qrLoginStatus.textContent = 'QR scan karein, phir mobile par khule Confirm Login page mein Approve Login dabayein. Approval ke baad computer par login apne-aap ho jayega.';
+      qrLoginStatus.textContent = 'QR scan karne ke baad registered email ' + (result.email || 'par') + ' par bheje gaye approval email mein Approve Login dabana zaroori hai. Sirf scan karne se login complete nahi hota.';
       startQrCountdown(result.expires_at);
       qrPollTimer = window.setInterval(pollQrLogin, 2500);
       pollQrLogin();
