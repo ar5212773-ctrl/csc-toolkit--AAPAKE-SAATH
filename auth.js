@@ -604,13 +604,40 @@
   let qrPollToken = null;
   let qrRequestToken = null;
   let qrPollBusy = false;
+  let qrCountdownTimer = null;
+  let qrExpiresAt = 0;
 
   function stopQrPolling() {
     if (qrPollTimer) window.clearInterval(qrPollTimer);
+    if (qrCountdownTimer) window.clearInterval(qrCountdownTimer);
     qrPollTimer = null;
+    qrCountdownTimer = null;
+    qrExpiresAt = 0;
     qrPollToken = null;
     qrRequestToken = null;
     qrPollBusy = false;
+  }
+
+  function startQrCountdown(expiresAt) {
+    qrExpiresAt = Date.parse(expiresAt);
+    const render = () => {
+      const remaining = Math.max(0, Math.ceil((qrExpiresAt - Date.now()) / 1000));
+      const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const seconds = String(remaining % 60).padStart(2, '0');
+      qrLoginExpiry.textContent = remaining > 0
+        ? 'QR expires in ' + minutes + ':' + seconds
+        : 'QR code expire ho gaya. Naya QR banayein.';
+      if (remaining <= 0) {
+        stopQrPolling();
+        qrLoginTitle.textContent = 'QR Login expired';
+        qrLoginStatus.textContent = '2 minute poore ho gaye. Dobara naya QR generate karein.';
+        qrLoginCanvas.replaceChildren();
+        qrLoginCancel.textContent = 'Close';
+      }
+    };
+    if (qrCountdownTimer) window.clearInterval(qrCountdownTimer);
+    render();
+    qrCountdownTimer = window.setInterval(render, 1000);
   }
 
   async function pollQrLogin() {
@@ -680,8 +707,8 @@
         correctLevel: window.QRCode.CorrectLevel.M
       });
       qrLoginTitle.textContent = 'Mobile se QR scan karein';
-      qrLoginStatus.textContent = 'Approval email ' + (result.email || 'registered email') + ' par bhej diya gaya hai. Email kholkar Approve Login dabayein.';
-      qrLoginExpiry.textContent = 'Yeh QR 2 minute mein expire hoga.';
+      qrLoginStatus.textContent = 'QR scan karne ke baad registered email ' + (result.email || 'par') + ' par bheje gaye approval email mein Approve Login dabana zaroori hai. Sirf scan karne se login complete nahi hota.';
+      startQrCountdown(result.expires_at);
       qrPollTimer = window.setInterval(pollQrLogin, 2500);
       pollQrLogin();
     } catch (error) {
