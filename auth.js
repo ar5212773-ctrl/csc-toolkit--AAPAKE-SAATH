@@ -549,6 +549,7 @@
         isOwner: currentUser?.app_metadata?.role === 'owner'
       }
     }));
+    renderMobileQrApproval();
   }
 
   if (configured) {
@@ -593,7 +594,7 @@
   }
 
 
-  // QR login: PC creates a short-lived request; the owner approves it from email.
+  // QR login: computer displays a short-lived QR; an authenticated phone approves it.
   const qrLoginButton = document.getElementById('qrLoginButton');
   const qrLoginResult = document.getElementById('qrLoginResult');
   const qrLoginCanvas = document.getElementById('qrLoginCanvas');
@@ -607,6 +608,37 @@
   let qrCountdownTimer = null;
   let qrExpiresAt = 0;
 
+  let mobileQrPanel = null;
+  let mobileQrHandled = false;
+  async function renderMobileQrApproval() {
+    const qrToken = new URLSearchParams(window.location.search).get('qr_login');
+    if (!qrToken || mobileQrHandled) return;
+    if (!mobileQrPanel) {
+      mobileQrPanel = document.createElement('section');
+      mobileQrPanel.id = 'mobileQrApproval';
+      mobileQrPanel.style.cssText = 'position:fixed;inset:0;z-index:10050;background:#f4f6fb;display:grid;place-items:center;padding:22px;font-family:Arial,sans-serif;color:#17233c';
+      mobileQrPanel.innerHTML = '<main style="background:#fff;width:min(100%,420px);padding:28px;border-radius:20px;box-shadow:0 14px 50px #17233c20;text-align:center"><div style="font-size:38px;margin-bottom:12px">▦</div><h2 style="margin:0 0 10px">CSC Toolkit Login</h2><p id="mobileQrMessage" style="line-height:1.6">Secure login request verify ho rahi hai...</p><button id="mobileQrApprove" style="display:none;width:100%;padding:14px;border:0;border-radius:12px;background:#6853e8;color:white;font-weight:700;font-size:16px">Confirm Login</button><p id="mobileQrStatus" role="status" style="margin-top:16px"></p></main>';
+      document.body.append(mobileQrPanel);
+    }
+    const msg=mobileQrPanel.querySelector('#mobileQrMessage'), btn=mobileQrPanel.querySelector('#mobileQrApprove'), status=mobileQrPanel.querySelector('#mobileQrStatus');
+    if (!currentUser) {
+      msg.textContent='Computer par login approve karne ke liye pehle apne CSC Toolkit account mein login karein.';
+      btn.style.display='block'; btn.textContent='Login to Continue'; btn.onclick=()=>openAuth();
+      status.textContent='Login ke baad yeh page confirm button dikhayega.'; return;
+    }
+    msg.textContent='Aap ' + (currentUser.email || 'apne account') + ' se computer par login karne ja rahe hain. Agar yeh request aapne hi shuru ki hai, tabhi confirm karein.';
+    btn.style.display='block'; btn.textContent='Confirm Login'; btn.disabled=false;
+    btn.onclick=async()=>{
+      btn.disabled=true; status.textContent='Securely approving...';
+      try {
+        const accessToken=await getAccessToken();
+        const response=await fetch(config.supabaseUrl+'/functions/v1/qr-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.supabaseAnonKey,Authorization:'Bearer '+accessToken},body:JSON.stringify({action:'decision',decision:'approve',token:qrToken})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||'Login approve nahi ho saka.');
+        mobileQrHandled=true; btn.remove(); status.textContent='✓ Login approved! Ab computer par CSC Toolkit apne-aap login ho jayega.';
+      } catch(error) { status.textContent=error.message||'Request failed. Dobara try karein.'; btn.disabled=false; }
+    };
+  }
   function stopQrPolling() {
     if (qrPollTimer) window.clearInterval(qrPollTimer);
     if (qrCountdownTimer) window.clearInterval(qrCountdownTimer);
@@ -707,7 +739,7 @@
         correctLevel: window.QRCode.CorrectLevel.M
       });
       qrLoginTitle.textContent = 'Mobile se QR scan karein';
-      qrLoginStatus.textContent = 'QR scan karne ke baad registered email ' + (result.email || 'par') + ' par bheje gaye approval email mein Approve Login dabana zaroori hai. Sirf scan karne se login complete nahi hota.';
+      qrLoginStatus.textContent = 'Mobile se QR scan karein. Phone par apne account mein login karke Confirm Login dabayein.';
       startQrCountdown(result.expires_at);
       qrPollTimer = window.setInterval(pollQrLogin, 2500);
       pollQrLogin();
