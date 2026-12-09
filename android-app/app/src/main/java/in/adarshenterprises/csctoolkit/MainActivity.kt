@@ -1,11 +1,13 @@
 package in.adarshenterprises.csctoolkit
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
 import android.webkit.CookieManager
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -16,7 +18,9 @@ import android.widget.FrameLayout
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingCameraRequest: PermissionRequest? = null
     private val fileRequestCode = 4107
+    private val cameraPermissionRequestCode = 4108
     private val homeUrl = "https://csc-toolkit--aapake-saath.ar5212773.workers.dev/"
 
     @Suppress("SetJavaScriptEnabled")
@@ -63,6 +67,35 @@ class MainActivity : Activity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    val trustedHost = Uri.parse(homeUrl).host
+                    val isTrustedOrigin = request.origin.scheme == "https" &&
+                        request.origin.host == trustedHost
+                    val asksForCamera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+
+                    if (!isTrustedOrigin || !asksForCamera) {
+                        request.deny()
+                        return@runOnUiThread
+                    }
+
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                    } else {
+                        pendingCameraRequest?.deny()
+                        pendingCameraRequest = request
+                        requestPermissions(
+                            arrayOf(Manifest.permission.CAMERA),
+                            cameraPermissionRequestCode
+                        )
+                    }
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                if (pendingCameraRequest == request) pendingCameraRequest = null
+            }
+
             override fun onShowFileChooser(
                 view: WebView,
                 callback: ValueCallback<Array<Uri>>,
@@ -94,6 +127,25 @@ class MainActivity : Activity() {
         webView.loadDataWithBaseURL(homeUrl, html, "text/html", "UTF-8", null)
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == cameraPermissionRequestCode) {
+            val request = pendingCameraRequest
+            pendingCameraRequest = null
+            if (request != null) {
+                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                } else {
+                    request.deny()
+                }
+            }
+        }
+    }
+
     @Deprecated("Deprecated in Android, retained for WebView file picker compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -118,6 +170,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        pendingCameraRequest?.deny()
+        pendingCameraRequest = null
         fileCallback?.onReceiveValue(null)
         webView.destroy()
         super.onDestroy()
